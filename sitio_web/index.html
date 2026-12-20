@@ -12,7 +12,7 @@
 <meta property="og:title" content="MarketLens · Every stock forecast is wrong. MarketLens shows you by how much.">
 <meta property="og:description" content="5-day return forecasts for Ecopetrol and Bancolombia with a 90% range, tested on 668 out-of-sample days, plus an AI agent that explains the model. Open source.">
 <meta property="og:url" content="https://marketlens-6xix.onrender.com/">
-<link rel="stylesheet" href="estilos.css?v=11">
+<link rel="stylesheet" href="estilos.css?v=13">
 </head>
 <body>
 <a class="saltar" href="#proyeccion" data-en="Skip to the forecast">Saltar a la proyección</a>
@@ -39,7 +39,7 @@
 <main>
 <!-- ============================================================ Héroe -->
 <section class="heroe" aria-labelledby="titulo-heroe">
-  <canvas id="esfera" aria-hidden="true"></canvas>
+  <canvas id="lente-heroe" aria-hidden="true"></canvas>
   <div class="contenedor heroe-contenido">
     <span class="sobre" data-en="Ecopetrol &amp; Bancolombia · 5-day returns">Ecopetrol y Bancolombia · retorno a 5 días</span>
     <h1 id="titulo-heroe" data-en="Every stock forecast is wrong. <em>MarketLens shows you by how much.</em>">Toda predicción de bolsa falla. <em>MarketLens te dice cuánto.</em></h1>
@@ -54,7 +54,7 @@
       <div><dt data-en="real hit rate of the range (target 90%)">acierto real del rango (meta 90 %)</dt><dd data-heroe="cobertura">86,8–88,0 %</dd></div>
       <div><dt data-en="automated tests · open source">pruebas automáticas · código abierto</dt><dd>33</dd></div>
     </dl>
-    <p class="pista" data-en="Each dot is one backtest forecast · <b>mint</b> = the outcome landed inside the range · <i>violet</i> = it missed">Cada punto es una proyección del backtest · <b>menta</b> = el resultado cayó dentro del rango · <i>violeta</i> = quedó fuera</p>
+    <p class="pista" data-en="Real backtest data · <b>band</b> = projected 90% range · dots = actual return · <i>orange</i> = it landed outside · move the lens with your mouse">Datos reales del backtest · <b>franja</b> = rango del 90 % proyectado · puntos = retorno real · <i>naranja</i> = quedó fuera · mueve la lupa con el mouse</p>
   </div>
 </section>
 
@@ -365,8 +365,8 @@
 <script src="datos/marketlens.js?v=2"></script>
 <script src="js/idioma.js?v=3"></script>
 <script src="js/graficas.js?v=4"></script>
-<script src="js/app.js?v=6"></script>
-<script src="js/esfera.js?v=3"></script>
+<script src="js/app.js?v=7"></script>
+<script src="js/lente.js?v=5"></script>
 <script src="js/chat.js?v=2"></script>
 </body>
 </html>

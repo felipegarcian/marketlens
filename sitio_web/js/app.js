@@ -371,6 +371,7 @@
     pintarVariables();
     pintarAnalisis();
     cargarProyeccion();
+    document.dispatchEvent(new CustomEvent("activo", { detail: activo }));
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-activo]");

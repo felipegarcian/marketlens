@@ -87,10 +87,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   background-image: linear-gradient(rgba(142, 133, 240, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(142, 133, 240, .05) 1px, transparent 1px);
   background-size: 100% 72px, 72px 100%; }
 .heroe::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(transparent, var(--fondo)); z-index: -1; }
-#esfera { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+#lente-heroe { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.heroe { cursor: default; }
 .heroe-contenido { padding-top: clamp(3rem, 8vw, 6rem); padding-bottom: 3.2rem; }
 .sobre { display: block; font: 500 .76rem/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--naranja-2); margin-bottom: 1rem; }
-.heroe h1 { font-size: clamp(2.5rem, 6.2vw, 4.7rem); line-height: 1.02; letter-spacing: -.035em; max-width: 50rem; margin-bottom: 1.2rem; text-shadow: 0 2px 24px rgba(7, 9, 11, .8); }
+.heroe h1 { font-size: clamp(2.5rem, 6.2vw, 4.7rem); line-height: 1.02; letter-spacing: -.035em; max-width: 40rem; margin-bottom: 1.2rem; text-shadow: 0 2px 24px rgba(7, 9, 11, .8); }
 .heroe h1 em, .manifiesto h2 em, .franja h2 em, .franja h1 em { font-style: normal; color: var(--menta); }
 .bajada { font-size: 1.15rem; color: var(--gris-osc); max-width: 38rem; margin: 0; text-shadow: 0 1px 12px rgba(7, 9, 11, .9); }
 .cta { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.9rem; }
@@ -104,7 +105,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .prueba dt { color: var(--gris-osc); font-size: .85rem; margin-top: .35rem; }
 .pista { font: 500 .7rem/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gris-osc); margin: 1.3rem 0 0; }
 .pista b { color: var(--menta); font-weight: 500; }
-.pista i { color: var(--violeta); font-style: normal; }
+.pista i { color: #ff7a45; font-style: normal; }
 /* Entrada suave del héroe: solo transformación; el texto es visible desde el primer cuadro */
 @media (prefers-reduced-motion: no-preference) {
   .heroe-contenido > * { animation: subir .8s cubic-bezier(.2, .7, .2, 1) both; }
@@ -375,7 +376,7 @@ footer .contenedor { display: flex; justify-content: space-between; gap: 1rem; f
 }
 @media (max-width: 440px) { .barra nav { display: none; } .idioma { margin-left: auto; } }
 @media (max-width: 760px) {
-  .heroe-contenido { padding-top: 12.5rem; }
+  .heroe-contenido { padding-top: 13.5rem; }
   .heroe h1 { font-size: clamp(2.2rem, 10vw, 3rem); }
 }
 @media (max-width: 620px) {
