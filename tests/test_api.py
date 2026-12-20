@@ -162,3 +162,16 @@ def test_pronostico_por_defecto_es_90(cliente):
     d = cliente.get("/pronostico/bancolombia").json()
     assert d["intervalo"]["nivel"] == 0.9
     assert d["precio_rango"]["inferior"] < d["precio_base"] < d["precio_rango"]["superior"]
+
+
+def test_agente_en_ingles(cliente, agente_falso):
+    falso = agente_falso("consultar_proyeccion")
+    r = cliente.post("/agente", json={"idioma": "en", "mensajes": [{"rol": "usuario", "contenido": "What is the forecast?"}]})
+    assert r.status_code == 200
+    assert "LANGUAGE OVERRIDE" in falso.llamadas[0]["messages"][0]["content"]
+
+
+def test_agente_idioma_invalido(cliente, agente_falso):
+    agente_falso("consultar_proyeccion")
+    r = cliente.post("/agente", json={"idioma": "fr", "mensajes": [{"rol": "usuario", "contenido": "hola"}]})
+    assert r.status_code == 422

@@ -3,39 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MarketLens · Proyecciones a 5 días que muestran cuánto pueden fallar</title>
-<meta name="description" content="MarketLens estima el retorno a 5 días de Ecopetrol y Bancolombia con un intervalo del 90 % y muestra con honestidad qué tan bien ha funcionado.">
-<link rel="stylesheet" href="estilos.css?v=7">
+<title>MarketLens · Toda predicción de bolsa falla. MarketLens te dice cuánto.</title>
+<meta name="titulo-en" content="MarketLens · Every stock forecast is wrong. MarketLens shows you by how much.">
+<meta name="description" content="MarketLens proyecta el retorno a 5 días de Ecopetrol y Bancolombia con un rango del 90 %, probado en 668 días fuera de muestra. Every stock forecast is wrong: MarketLens shows you by how much.">
+<meta name="theme-color" content="#07090b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MarketLens">
+<meta property="og:title" content="MarketLens · Every stock forecast is wrong. MarketLens shows you by how much.">
+<meta property="og:description" content="5-day return forecasts for Ecopetrol and Bancolombia with a 90% range, tested on 668 out-of-sample days, plus an AI agent that explains the model. Open source.">
+<meta property="og:url" content="https://marketlens-6xix.onrender.com/">
+<link rel="stylesheet" href="estilos.css?v=11">
 </head>
 <body>
+<a class="saltar" href="#proyeccion" data-en="Skip to the forecast">Saltar a la proyección</a>
 <header class="barra">
   <div class="contenedor">
-    <a class="marca" href="index.html" aria-label="MarketLens, inicio">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="none" stroke="#12a38a" stroke-width="3"/><path d="M8 17l4-4 3 3 5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.5 21.5L28 28" stroke="#12a38a" stroke-width="3.4" stroke-linecap="round"/></svg>
-      MarketLens
+    <a class="marca" href="index.html" aria-label="MarketLens, inicio" data-en-aria-label="MarketLens, home">
+      <span class="marca-punto" aria-hidden="true"></span><span>Market<em>Lens</em></span>
     </a>
-    <nav aria-label="Secciones">
-      <a href="#proyeccion">Proyección</a>
-      <a class="fuerte" href="#error">Análisis del error</a>
-      <a href="#metodo">Cómo proyectamos</a>
-      <a href="#entrenamiento">Entrenamiento</a>
-      <a href="#construccion">Construcción</a>
+    <nav aria-label="Secciones" data-en-aria-label="Sections">
+      <a href="#proyeccion" data-en="Forecast">Proyección</a>
+      <a class="fuerte" href="#error" data-en="Error analysis">Análisis del error</a>
+      <a href="#metodo" data-en="How we forecast">Cómo proyectamos</a>
+      <a href="#entrenamiento" data-en="Training">Entrenamiento</a>
+      <a href="#construccion" data-en="How it's built">Construcción</a>
       <a class="github" href="https://github.com/felipegarcian/marketlens" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>GitHub</a>
-      <a class="destacado" href="agente.html" data-abrir-chat>Pregúntale al agente</a>
     </nav>
+    <div class="idioma" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="es" aria-pressed="true" lang="es">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+    </div>
   </div>
 </header>
 
 <main>
-<!-- ============================================================ Presentación -->
-<section class="presentacion">
-  <div class="contenedor">
-    <h1>Proyecciones a 5 días que muestran <em>cuánto pueden fallar</em>.</h1>
-    <p class="bajada">MarketLens estima el retorno a 5 días hábiles de Ecopetrol y Bancolombia con un rango del 90 % y publica su historial de aciertos y errores. No es una recomendación de inversión.</p>
-    <div class="accesos">
-      <a class="boton" href="#error">Ver el análisis del error</a>
-      <a class="boton secundario-b" href="https://github.com/felipegarcian/marketlens" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Código en GitHub</a>
+<!-- ============================================================ Héroe -->
+<section class="heroe" aria-labelledby="titulo-heroe">
+  <canvas id="esfera" aria-hidden="true"></canvas>
+  <div class="contenedor heroe-contenido">
+    <span class="sobre" data-en="Ecopetrol &amp; Bancolombia · 5-day returns">Ecopetrol y Bancolombia · retorno a 5 días</span>
+    <h1 id="titulo-heroe" data-en="Every stock forecast is wrong. <em>MarketLens shows you by how much.</em>">Toda predicción de bolsa falla. <em>MarketLens te dice cuánto.</em></h1>
+    <p class="bajada" data-en="A 90% range for the next five trading days, tested on 668 days the model never saw, with every hit and every miss in plain sight. Ask our AI agent anything about how it works.">Un rango del 90 % para los próximos 5 días hábiles, probado en 668 días que el modelo nunca vio, con cada acierto y cada error a la vista. Pregúntale a nuestro agente con IA lo que quieras sobre cómo funciona.</p>
+    <div class="cta">
+      <a class="boton naranja" href="agente.html" data-abrir-chat><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-en="Ask the AI agent">Pregúntale al agente</span></a>
+      <a class="boton fantasma" href="#proyeccion" data-en="See today's forecast">Ver la proyección de hoy</a>
     </div>
+    <dl class="prueba">
+      <div><dt data-en="out-of-sample test days">días de prueba fuera de muestra</dt><dd data-heroe="dias">668</dd></div>
+      <div><dt data-en="walk-forward retrains">reentrenamientos walk-forward</dt><dd data-heroe="vueltas">34</dd></div>
+      <div><dt data-en="real hit rate of the range (target 90%)">acierto real del rango (meta 90 %)</dt><dd data-heroe="cobertura">86,8–88,0 %</dd></div>
+      <div><dt data-en="automated tests · open source">pruebas automáticas · código abierto</dt><dd>33</dd></div>
+    </dl>
+    <p class="pista" data-en="Each dot is one backtest forecast · <b>mint</b> = the outcome landed inside the range · <i>violet</i> = it missed">Cada punto es una proyección del backtest · <b>menta</b> = el resultado cayó dentro del rango · <i>violeta</i> = quedó fuera</p>
   </div>
 </section>
 
@@ -43,7 +62,7 @@
 <section class="ficha" id="proyeccion">
   <div class="contenedor ficha-grid">
     <div class="principal">
-      <div class="tabs-activos" role="tablist" aria-label="Acciones en seguimiento" id="tabs-activos"></div>
+      <div class="tabs-activos" role="tablist" aria-label="Acciones en seguimiento" data-en-aria-label="Tracked stocks" id="tabs-activos"></div>
       <h2 class="q-nombre"><span id="q-nombre">Ecopetrol S.A. (ADR)</span> <span class="q-bolsa" id="q-bolsa">EC:NYSE</span></h2>
       <div class="q-precio">
         <span class="q-ultimo" id="q-ultimo">—</span>
@@ -51,19 +70,19 @@
       </div>
       <p class="q-fecha" id="q-fecha"></p>
 
-      <div class="periodos" role="group" aria-label="Periodo de la gráfica">
-        <button type="button" data-dias="21" aria-pressed="false">1 M</button>
-        <button type="button" data-dias="63" aria-pressed="false">3 M</button>
-        <button type="button" data-dias="126" aria-pressed="false">6 M</button>
-        <button type="button" data-dias="252" aria-pressed="true">1 A</button>
+      <div class="periodos" role="group" aria-label="Periodo de la gráfica" data-en-aria-label="Chart period">
+        <button type="button" data-dias="21" aria-pressed="false" data-en="1M">1 M</button>
+        <button type="button" data-dias="63" aria-pressed="false" data-en="3M">3 M</button>
+        <button type="button" data-dias="126" aria-pressed="false" data-en="6M">6 M</button>
+        <button type="button" data-dias="252" aria-pressed="true" data-en="1Y">1 A</button>
       </div>
       <div class="figura plana" id="fig-precio"><div class="grafica"></div></div>
 
       <div class="lente" aria-labelledby="titulo-lente">
         <div class="lente-cabecera">
-          <h2 id="titulo-lente">Proyección a 5 días · <span data-nombre-activo>Ecopetrol</span></h2>
+          <h2 id="titulo-lente" data-en="5-day forecast · <span data-nombre-activo>Ecopetrol</span>">Proyección a 5 días · <span data-nombre-activo>Ecopetrol</span></h2>
           <div class="estado-api"><span class="punto" id="estado-punto"></span><span id="estado-texto">Cargando…</span>
-            <button type="button" class="enlace" id="actualizar">Actualizar</button></div>
+            <button type="button" class="enlace" id="actualizar" data-en="Refresh">Actualizar</button></div>
         </div>
         <div class="resultado" id="resultado" aria-live="polite"></div>
       </div>
@@ -73,56 +92,81 @@
 
     <aside class="lateral" aria-labelledby="titulo-variables">
       <div class="lista">
-        <div class="lista-titulo"><h2 id="titulo-variables">Variables del modelo</h2><span>variación 5 días</span></div>
-        <p class="nota-lista arriba">Las cinco señales con las que el modelo proyecta <span data-nombre-activo>Ecopetrol</span>. El peso es cuánto cambia la proyección si la variable sube una desviación estándar.</p>
+        <div class="lista-titulo"><h2 id="titulo-variables" data-en="Model features">Variables del modelo</h2><span data-en="5-day change">variación 5 días</span></div>
+        <p class="nota-lista arriba" data-en="The five signals the model uses to forecast <span data-nombre-activo>Ecopetrol</span>. The weight is how much the forecast moves when the feature rises by one standard deviation.">Las cinco señales con las que el modelo proyecta <span data-nombre-activo>Ecopetrol</span>. El peso es cuánto cambia la proyección si la variable sube una desviación estándar.</p>
         <ul class="cotizaciones" id="lista-variables"></ul>
       </div>
       <div class="lista">
-        <div class="lista-titulo"><h3>Contexto</h3><span>no entra al modelo</span></div>
+        <div class="lista-titulo"><h3 data-en="Context">Contexto</h3><span data-en="not in the model">no entra al modelo</span></div>
         <ul class="cotizaciones" id="lista-contexto"></ul>
       </div>
-      <p class="nota-lista">Fuentes: Yahoo Finance (precios diarios ajustados) y FRED, de la Reserva Federal de St. Louis (tasas, con un día de rezago), desde 2018. <a href="#metodo">Cómo se usan →</a></p>
+      <p class="nota-lista" data-en="Sources: Yahoo Finance (adjusted daily prices) and FRED, from the Federal Reserve Bank of St. Louis (rates, lagged one day), since 2018. <a href=&quot;#metodo&quot;>How they're used →</a>">Fuentes: Yahoo Finance (precios diarios ajustados) y FRED, de la Reserva Federal de St. Louis (tasas, con un día de rezago), desde 2018. <a href="#metodo">Cómo se usan →</a></p>
     </aside>
+  </div>
+</section>
+
+<!-- ============================================================ Manifiesto: las objeciones, de frente -->
+<section class="manifiesto" aria-labelledby="titulo-manifiesto">
+  <div class="contenedor">
+    <span class="sobre" data-en="Why MarketLens is different">Por qué MarketLens es distinto</span>
+    <h2 id="titulo-manifiesto" data-en="Most forecasts sell certainty. <em>We publish the error.</em>">La mayoría de pronósticos venden certeza. <em>Nosotros publicamos el error.</em></h2>
+    <div class="bento">
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 26L26 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <h3 data-en="It won't tell you what to buy">No te dice qué comprar</h3>
+        <p data-en="No buy or sell signals. MarketLens measures how much a 5-day forecast can miss, which is what you need before trusting any number.">Ni señales de compra ni de venta. MarketLens mide cuánto puede fallar un pronóstico a 5 días, que es lo que necesitas saber antes de creerle a cualquier cifra.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="8" y="12" width="16" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 9v13" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></svg>
+        <h3 data-en="It shows a range, tested out of sample">Te da un rango, probado fuera de muestra</h3>
+        <p data-en="The 90% range comes from errors the model actually made on days it had never seen, retrained 34 times as if it had been running live.">El rango del 90 % sale de los errores que el modelo cometió en días que nunca había visto, reentrenado 34 veces como si hubiera funcionado en vivo.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l13 23H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 13v6M16 23v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <h3 data-en="It admits when it doesn't beat the obvious">Admite cuando no le gana a lo obvio</h3>
+        <p data-en="Today the central value doesn't beat a naive “0%” forecast, and we say so up front. The value is in the range, not in the point.">Hoy el valor central no le gana a pronosticar “0 %”, y lo decimos de frente. El valor está en el rango, no en el punto.</p>
+      </article>
+    </div>
   </div>
 </section>
 
 <!-- ============================================================ Análisis del error -->
 <section class="seccion destacada" id="error">
   <div class="contenedor">
-    <span class="sobretitulo">Análisis del error · <span data-nombre-activo>Ecopetrol</span></span>
-    <h2>Dónde acierta, dónde falla y por qué</h2>
-    <p class="intro">El corazón de MarketLens. Todo lo que sigue sale del backtest: <b data-campo="dias_prueba">—</b> proyecciones hechas desde <b data-campo="prueba_desde">—</b> sin conocer el resultado, comparadas con lo que realmente pasó. Cambia de acción en las pestañas de arriba.</p>
+    <span class="sobretitulo" data-en="Error analysis · <span data-nombre-activo>Ecopetrol</span>">Análisis del error · <span data-nombre-activo>Ecopetrol</span></span>
+    <h2 data-en="Where it hits, where it misses, and why">Dónde acierta, dónde falla y por qué</h2>
+    <p class="intro" data-en="The heart of MarketLens. Everything below comes from the backtest: <b data-campo=&quot;dias_prueba&quot;>—</b> forecasts made since <b data-campo=&quot;prueba_desde&quot;>—</b> without knowing the outcome, compared with what actually happened. Switch stocks with the tabs above.">El corazón de MarketLens. Todo lo que sigue sale del backtest: <b data-campo="dias_prueba">—</b> proyecciones hechas desde <b data-campo="prueba_desde">—</b> sin conocer el resultado, comparadas con lo que realmente pasó. Cambia de acción en las pestañas de arriba.</p>
     <div class="kpis">
       <article class="kpi">
-        <div class="pregunta">01 · ¿Le gana a un modelo ingenuo?</div>
+        <div class="pregunta" data-en="01 · Does it beat a naive model?">01 · ¿Le gana a un modelo ingenuo?</div>
         <div class="respuesta" id="r1">—</div>
         <p id="r1-texto"></p>
       </article>
       <article class="kpi">
-        <div class="pregunta">02 · ¿Qué tan ancho es el margen?</div>
+        <div class="pregunta" data-en="02 · How wide is the margin?">02 · ¿Qué tan ancho es el margen?</div>
         <div class="respuesta" id="r2">—</div>
         <p id="r2-texto"></p>
       </article>
       <article class="kpi">
-        <div class="pregunta">03 · ¿Cuándo deja de servir?</div>
+        <div class="pregunta" data-en="03 · When does it stop working?">03 · ¿Cuándo deja de servir?</div>
         <div class="respuesta" id="r3">—</div>
         <p id="r3-texto"></p>
       </article>
       <article class="kpi">
-        <div class="pregunta">04 · ¿Cumple lo que promete?</div>
+        <div class="pregunta" data-en="04 · Does it keep its promise?">04 · ¿Cumple lo que promete?</div>
         <div class="respuesta" id="r4">—</div>
         <p id="r4-texto"></p>
       </article>
     </div>
 
     <div class="figura" id="fig-backtest">
-      <h3>Proyección vs. realidad, día por día</h3>
-      <p class="subtitulo">Retorno real a 5 días y el rango del 90 % que el modelo había proyectado. Los puntos rojos son las veces en que el resultado quedó fuera del rango.</p>
+      <h3 data-en="Forecast vs. reality, day by day">Proyección vs. realidad, día por día</h3>
+      <p class="subtitulo" data-en="Actual 5-day return and the 90% range the model had forecast. Red dots are the times the outcome landed outside the range.">Retorno real a 5 días y el rango del 90 % que el modelo había proyectado. Los puntos rojos son las veces en que el resultado quedó fuera del rango.</p>
       <div class="leyenda">
-        <span><i style="background:var(--serie-banda);border:1px solid var(--serie-modelo)"></i>Rango del 90 %</span>
-        <span><i style="background:var(--serie-modelo);height:2px"></i>Valor central</span>
-        <span><i style="background:var(--real);border-radius:50%;width:8px;height:8px"></i>Retorno real</span>
-        <span><i style="background:var(--fallo);border-radius:50%;width:8px;height:8px"></i>Fuera del rango</span>
+        <span><i style="background:var(--serie-banda);border:1px solid var(--serie-modelo)"></i><span data-en="90% range">Rango del 90 %</span></span>
+        <span><i style="background:var(--serie-modelo);height:2px"></i><span data-en="Central value">Valor central</span></span>
+        <span><i style="background:var(--real);border-radius:50%;width:8px;height:8px"></i><span data-en="Actual return">Retorno real</span></span>
+        <span><i style="background:var(--fallo);border-radius:50%;width:8px;height:8px"></i><span data-en="Outside the range">Fuera del rango</span></span>
       </div>
       <div class="grafica"></div>
       <p class="lectura" id="lectura-backtest"></p>
@@ -130,15 +174,15 @@
 
     <div class="dos">
       <div class="figura" id="fig-mae" style="margin-top:0">
-        <h3>Error promedio frente a los ingenuos</h3>
-        <p class="subtitulo">Error absoluto medio del retorno a 5 días (menor es mejor).</p>
+        <h3 data-en="Average error vs. the naive baselines">Error promedio frente a los ingenuos</h3>
+        <p class="subtitulo" data-en="Mean absolute error of the 5-day return (lower is better).">Error absoluto medio del retorno a 5 días (menor es mejor).</p>
         <div class="grafica"></div>
         <p class="lectura" id="lectura-mae"></p>
-        <details class="tabla"><summary>Ver datos</summary><table id="tabla-mae"></table></details>
+        <details class="tabla"><summary data-en="Show data">Ver datos</summary><table id="tabla-mae"></table></details>
       </div>
       <div class="figura" id="fig-hist" style="margin-top:0">
-        <h3>Así se reparten los errores</h3>
-        <p class="subtitulo">Error = real − proyectado, en puntos porcentuales. Las líneas marcan los percentiles 5 y 95 que definen el rango.</p>
+        <h3 data-en="How the errors are spread">Así se reparten los errores</h3>
+        <p class="subtitulo" data-en="Error = actual − forecast, in percentage points. The lines mark the 5th and 95th percentiles that set the range.">Error = real − proyectado, en puntos porcentuales. Las líneas marcan los percentiles 5 y 95 que definen el rango.</p>
         <div class="grafica"></div>
         <p class="lectura" id="lectura-hist"></p>
       </div>
@@ -146,25 +190,25 @@
 
     <div class="dos">
       <div class="figura" id="fig-regimen">
-        <h3>¿Cuándo deja de servir? Según la volatilidad</h3>
-        <p class="subtitulo">Cobertura del rango del 90 % según qué tan agitado estaba el mercado (volatilidad de 20 días, en tercios).</p>
+        <h3 data-en="When does it stop working? By volatility">¿Cuándo deja de servir? Según la volatilidad</h3>
+        <p class="subtitulo" data-en="Coverage of the 90% range by how choppy the market was (20-day volatility, split into thirds).">Cobertura del rango del 90 % según qué tan agitado estaba el mercado (volatilidad de 20 días, en tercios).</p>
         <div class="grafica"></div>
         <p class="lectura" id="lectura-regimen"></p>
-        <details class="tabla"><summary>Ver datos</summary><table id="tabla-regimen"></table></details>
+        <details class="tabla"><summary data-en="Show data">Ver datos</summary><table id="tabla-regimen"></table></details>
       </div>
       <div class="figura" id="fig-movil">
-        <h3>Cobertura a lo largo del tiempo</h3>
-        <p class="subtitulo">Porcentaje de aciertos del rango en ventanas móviles de 60 días. La línea marca el 90 % prometido.</p>
+        <h3 data-en="Coverage over time">Cobertura a lo largo del tiempo</h3>
+        <p class="subtitulo" data-en="Share of range hits in rolling 60-day windows. The line marks the promised 90%.">Porcentaje de aciertos del rango en ventanas móviles de 60 días. La línea marca el 90 % prometido.</p>
         <div class="grafica"></div>
         <p class="lectura" id="lectura-movil"></p>
-        <details class="tabla"><summary>Ver datos por semestre</summary><table id="tabla-periodo"></table></details>
+        <details class="tabla"><summary data-en="Show data by half-year">Ver datos por semestre</summary><table id="tabla-periodo"></table></details>
       </div>
     </div>
 
     <div class="figura">
-      <h3>Los cinco peores fallos</h3>
-      <p class="subtitulo">Movimientos bruscos que el modelo no anticipó. Ningún modelo con estas variables los habría visto venir: por eso publicamos el rango y no solo un número.</p>
-      <details class="tabla" open><summary>Ocultar tabla</summary><table id="tabla-fallos"></table></details>
+      <h3 data-en="The five worst misses">Los cinco peores fallos</h3>
+      <p class="subtitulo" data-en="Sharp moves the model didn't see coming. No model built on these features would have: that's why we publish the range, not just a number.">Movimientos bruscos que el modelo no anticipó. Ningún modelo con estas variables los habría visto venir: por eso publicamos el rango y no solo un número.</p>
+      <details class="tabla" open><summary data-en="Toggle table">Ocultar tabla</summary><table id="tabla-fallos"></table></details>
     </div>
   </div>
 </section>
@@ -172,19 +216,19 @@
 <!-- ============================================================ Cómo proyectamos -->
 <section class="seccion" id="metodo">
   <div class="contenedor">
-    <span class="sobretitulo">Cómo damos la proyección</span>
-    <h2>Del mercado a un rango con 90 % de confianza</h2>
-    <p class="intro">Cada proyección sale del mismo proceso, repetido cada vez que se actualizan los datos. Nada se ajusta a mano.</p>
+    <span class="sobretitulo" data-en="How we forecast">Cómo damos la proyección</span>
+    <h2 data-en="From market data to a 90% confidence range">Del mercado a un rango con 90 % de confianza</h2>
+    <p class="intro" data-en="Every forecast comes out of the same process, rerun each time the data updates. Nothing is tuned by hand.">Cada proyección sale del mismo proceso, repetido cada vez que se actualizan los datos. Nada se ajusta a mano.</p>
     <ol class="pasos">
-      <li><h3>Datos públicos</h3><p>Precios diarios ajustados de Yahoo Finance (ADR de Ecopetrol y Bancolombia, petróleo WTI, dólar USD/COP) y tasas del Tesoro de EE. UU. de FRED, desde 2018.</p></li>
-      <li><h3>Variables sin mirar el futuro</h3><p>Cinco señales conocidas al cierre del día. Las tasas de FRED se rezagan un día porque se publican al día siguiente.</p></li>
-      <li><h3>Un modelo simple</h3><p>Regresión Ridge con variables estandarizadas. Probamos Random Forest: no fue mejor, y lo simple es más estable con datos tan ruidosos.</p></li>
-      <li><h3>Un rango con errores reales</h3><p>El intervalo del 90 % no supone una curva normal: usa los percentiles 5 y 95 de los errores que el modelo cometió fuera de muestra.</p></li>
+      <li><h3 data-en="Public data">Datos públicos</h3><p data-en="Adjusted daily prices from Yahoo Finance (the Ecopetrol and Bancolombia ADRs, WTI crude, USD/COP) and US Treasury rates from FRED, since 2018.">Precios diarios ajustados de Yahoo Finance (ADR de Ecopetrol y Bancolombia, petróleo WTI, dólar USD/COP) y tasas del Tesoro de EE. UU. de FRED, desde 2018.</p></li>
+      <li><h3 data-en="Features with no peeking ahead">Variables sin mirar el futuro</h3><p data-en="Five signals known at the daily close. FRED rates are lagged one day because they're published the next morning.">Cinco señales conocidas al cierre del día. Las tasas de FRED se rezagan un día porque se publican al día siguiente.</p></li>
+      <li><h3 data-en="A simple model">Un modelo simple</h3><p data-en="Ridge regression on standardized features. We tried Random Forest: it wasn't better, and simple is more stable on data this noisy.">Regresión Ridge con variables estandarizadas. Probamos Random Forest: no fue mejor, y lo simple es más estable con datos tan ruidosos.</p></li>
+      <li><h3 data-en="A range built from real errors">Un rango con errores reales</h3><p data-en="The 90% interval doesn't assume a bell curve: it uses the 5th and 95th percentiles of the errors the model made out of sample.">El intervalo del 90 % no supone una curva normal: usa los percentiles 5 y 95 de los errores que el modelo cometió fuera de muestra.</p></li>
     </ol>
 
     <div class="figura" id="fig-pesos">
-      <h3>Qué variables usa y cuánto pesan</h3>
-      <p class="subtitulo">Cambio en el retorno proyectado si la variable sube una desviación estándar. Los pesos son pequeños: la señal es débil.</p>
+      <h3 data-en="Which features it uses and how much they weigh">Qué variables usa y cuánto pesan</h3>
+      <p class="subtitulo" data-en="Change in the forecast return when the feature rises by one standard deviation. The weights are small: the signal is weak.">Cambio en el retorno proyectado si la variable sube una desviación estándar. Los pesos son pequeños: la señal es débil.</p>
       <div class="grafica"></div>
     </div>
   </div>
@@ -193,37 +237,37 @@
 <!-- ============================================================ Entrenamiento -->
 <section class="seccion" id="entrenamiento">
   <div class="contenedor">
-    <span class="sobretitulo">Cómo lo entrenamos</span>
-    <h2>Validación walk-forward: como si lo hubiéramos usado en el pasado</h2>
-    <p class="intro">No basta con que el modelo se ajuste a la historia. Lo pusimos a pronosticar el futuro paso a paso, con la información que habría existido en cada momento, y anotamos cada acierto y cada error.</p>
+    <span class="sobretitulo" data-en="How we trained it">Cómo lo entrenamos</span>
+    <h2 data-en="Walk-forward validation: as if we'd used it in the past">Validación walk-forward: como si lo hubiéramos usado en el pasado</h2>
+    <p class="intro" data-en="Fitting history isn't enough. We made the model forecast the future step by step, using only the information that existed at each moment, and logged every hit and every miss.">No basta con que el modelo se ajuste a la historia. Lo pusimos a pronosticar el futuro paso a paso, con la información que habría existido en cada momento, y anotamos cada acierto y cada error.</p>
     <dl class="datos-clave">
-      <div><dt>Historia usada</dt><dd data-campo="historia">—</dd></div>
-      <div><dt>Días de prueba fuera de muestra</dt><dd data-campo="dias_prueba">—</dd></div>
-      <div><dt>Reentrenamientos</dt><dd data-campo="reentrenamientos">—</dd></div>
-      <div><dt>Separación entrenamiento/prueba</dt><dd>4 días</dd></div>
+      <div><dt data-en="History used">Historia usada</dt><dd data-campo="historia">—</dd></div>
+      <div><dt data-en="Out-of-sample test days">Días de prueba fuera de muestra</dt><dd data-campo="dias_prueba">—</dd></div>
+      <div><dt data-en="Retrains">Reentrenamientos</dt><dd data-campo="reentrenamientos">—</dd></div>
+      <div><dt data-en="Train/test gap">Separación entrenamiento/prueba</dt><dd data-en="4 days">4 días</dd></div>
     </dl>
     <figure class="diagrama grande">
-      <img src="img/walk-forward.svg" alt="Validación walk-forward: la historia diaria alimenta una ventana de entrenamiento que empieza en el 70 % y crece; se purgan 4 días, se entrena Ridge, se pronostican 20 días nunca vistos y se guardan los errores reales; ese bloque se suma a la ventana y se repite 34 veces; con los 668 días de errores se calculan las métricas frente a los modelos ingenuos y el rango del 90 %." loading="lazy">
-      <figcaption>Una vuelta del walk-forward: entrenar con el pasado, saltar 4 días, pronosticar 20 días nunca vistos, anotar el error y sumar ese bloque. Se repitió 34 veces; con esos errores se calibra el rango del 90 %.</figcaption>
+      <img src="img/walk-forward.svg" width="1004" height="652" loading="lazy" alt="Validación walk-forward: la historia diaria alimenta una ventana de entrenamiento que empieza en el 70 % y crece; se purgan 4 días, se entrena Ridge, se pronostican 20 días nunca vistos y se guardan los errores reales; ese bloque se suma a la ventana y se repite 34 veces; con los 668 días de errores se calculan las métricas frente a los modelos ingenuos y el rango del 90 %." data-en-alt="Walk-forward validation: daily history feeds a training window that starts at 70% and grows; 4 days are purged, Ridge is trained, 20 unseen days are forecast and the real errors are stored; that block joins the window and the loop repeats 34 times; the 668 days of errors yield the metrics against the naive baselines and the 90% range.">
+      <figcaption data-en="One walk-forward round: train on the past, skip 4 days, forecast 20 unseen days, log the error and add that block. Repeated 34 times; those errors calibrate the 90% range. (Diagram labels in Spanish.)">Una vuelta del walk-forward: entrenar con el pasado, saltar 4 días, pronosticar 20 días nunca vistos, anotar el error y sumar ese bloque. Se repitió 34 veces; con esos errores se calibra el rango del 90 %.</figcaption>
     </figure>
     <div class="figura" id="fig-walk">
-      <h3>Las vueltas en el calendario</h3>
-      <p class="subtitulo">Cada fila es una vuelta: el entrenamiento crece, se saltan 4 días de purga y se pronostican los 20 días siguientes, desde el inicio de la prueba hasta hoy.</p>
+      <h3 data-en="The rounds on the calendar">Las vueltas en el calendario</h3>
+      <p class="subtitulo" data-en="Each row is one round: the training window grows, 4 purge days are skipped and the next 20 days are forecast, from the start of the test until today.">Cada fila es una vuelta: el entrenamiento crece, se saltan 4 días de purga y se pronostican los 20 días siguientes, desde el inicio de la prueba hasta hoy.</p>
       <div class="grafica"></div>
     </div>
     <div class="dos">
       <div class="tarjeta">
-        <h3>Cuidados para no engañarnos</h3>
+        <h3 data-en="Guardrails so we don't fool ourselves">Cuidados para no engañarnos</h3>
         <ul class="secundario" style="margin:0;padding-left:1.1rem">
-          <li>Sin fuga de información: ninguna fila de entrenamiento usa precios posteriores al día del pronóstico.</li>
-          <li>Calendario de la bolsa de Nueva York: no se inventan días sin negociación.</li>
-          <li>Precio negativo del WTI (abril de 2020) tratado como dato faltante.</li>
-          <li>Pruebas automáticas que vigilan todo lo anterior.</li>
+          <li data-en="No information leakage: no training row uses prices from after the forecast date.">Sin fuga de información: ninguna fila de entrenamiento usa precios posteriores al día del pronóstico.</li>
+          <li data-en="New York Stock Exchange calendar: no made-up trading days.">Calendario de la bolsa de Nueva York: no se inventan días sin negociación.</li>
+          <li data-en="Negative WTI price (April 2020) treated as missing data.">Precio negativo del WTI (abril de 2020) tratado como dato faltante.</li>
+          <li data-en="Automated tests that guard all of the above.">Pruebas automáticas que vigilan todo lo anterior.</li>
         </ul>
       </div>
       <div class="tarjeta">
-        <h3>La vara de medir: dos modelos ingenuos</h3>
-        <p class="secundario" style="margin:0">Un pronóstico solo vale si supera a lo trivial. Comparamos contra <b>pronosticar 0 %</b> y contra <b>pronosticar el promedio histórico</b>, con la prueba de Diebold-Mariano: un p-valor menor que 0,05 indicaría una mejora que no es casualidad.</p>
+        <h3 data-en="The yardstick: two naive models">La vara de medir: dos modelos ingenuos</h3>
+        <p class="secundario" style="margin:0" data-en="A forecast is only worth something if it beats the trivial. We compare against <b>forecasting 0%</b> and <b>forecasting the historical mean</b>, using the Diebold-Mariano test: a p-value below 0.05 would signal an improvement that isn't luck.">Un pronóstico solo vale si supera a lo trivial. Comparamos contra <b>pronosticar 0 %</b> y contra <b>pronosticar el promedio histórico</b>, con la prueba de Diebold-Mariano: un p-valor menor que 0,05 indicaría una mejora que no es casualidad.</p>
       </div>
     </div>
   </div>
@@ -232,25 +276,25 @@
 <!-- ============================================================ Cómo está construido -->
 <section class="seccion" id="construccion">
   <div class="contenedor">
-    <span class="sobretitulo">Cómo está construido</span>
-    <h2>De los datos públicos a esta página</h2>
-    <p class="intro">Tres vistas del mismo sistema: las piezas, el camino de los datos dentro del pipeline de aprendizaje automático y cómo el agente consulta el modelo antes de responder.</p>
-    <div class="diagramas" role="tablist" aria-label="Diagramas">
-      <button type="button" role="tab" aria-selected="true" aria-controls="dg-arquitectura" id="tab-arquitectura">Arquitectura</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="dg-pipeline" id="tab-pipeline">Pipeline de ML</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="dg-agente" id="tab-agente">Agente</button>
+    <span class="sobretitulo" data-en="How it's built">Cómo está construido</span>
+    <h2 data-en="From public data to this page">De los datos públicos a esta página</h2>
+    <p class="intro" data-en="Three views of the same system: the parts, the path data takes through the machine learning pipeline, and how the agent queries the model before it answers. (Diagram labels in Spanish.)">Tres vistas del mismo sistema: las piezas, el camino de los datos dentro del pipeline de aprendizaje automático y cómo el agente consulta el modelo antes de responder.</p>
+    <div class="diagramas" role="tablist" aria-label="Diagramas" data-en-aria-label="Diagrams">
+      <button type="button" role="tab" aria-selected="true" aria-controls="dg-arquitectura" id="tab-arquitectura" data-en="Architecture">Arquitectura</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="dg-pipeline" id="tab-pipeline" data-en="ML pipeline">Pipeline de ML</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="dg-agente" id="tab-agente" data-en="Agent">Agente</button>
     </div>
     <figure class="diagrama" role="tabpanel" id="dg-arquitectura" aria-labelledby="tab-arquitectura">
-      <img src="img/arquitectura.svg" alt="Arquitectura: Yahoo Finance y FRED alimentan el pipeline retorno5d, que produce los paquetes .joblib y la copia estática; la API FastAPI en Render carga los paquetes, lee las instrucciones del Secret File y conversa con Groq; el sitio consulta la API." loading="lazy">
-      <figcaption>El entrenamiento corre en local; la API y el agente viven en Render; el sitio usa la API y, si no responde, su copia estática.</figcaption>
+      <img src="img/arquitectura.svg" loading="lazy" alt="Arquitectura: Yahoo Finance y FRED alimentan el pipeline retorno5d, que produce los paquetes .joblib y la copia estática; la API FastAPI en Render carga los paquetes, lee las instrucciones del Secret File y conversa con Groq; el sitio consulta la API." data-en-alt="Architecture: Yahoo Finance and FRED feed the retorno5d pipeline, which produces the .joblib packages and the static snapshot; the FastAPI API on Render loads the packages, reads its instructions from the Secret File and talks to Groq; the site queries the API.">
+      <figcaption data-en="Training runs locally; the API and the agent live on Render; the site uses the API and falls back to its static snapshot if it doesn't respond.">El entrenamiento corre en local; la API y el agente viven en Render; el sitio usa la API y, si no responde, su copia estática.</figcaption>
     </figure>
     <figure class="diagrama" role="tabpanel" id="dg-pipeline" aria-labelledby="tab-pipeline" hidden>
-      <img src="img/pipeline.svg" alt="Pipeline: fuentes, limpieza, variables, validación walk-forward, métricas, modelo final, análisis del error y publicación en el paquete .joblib y marketlens.js." loading="lazy">
-      <figcaption>El rango del 90 % sale de los errores que el modelo cometió fuera de muestra durante el walk-forward.</figcaption>
+      <img src="img/pipeline.svg" loading="lazy" alt="Pipeline: fuentes, limpieza, variables, validación walk-forward, métricas, modelo final, análisis del error y publicación en el paquete .joblib y marketlens.js." data-en-alt="Pipeline: sources, cleaning, features, walk-forward validation, metrics, final model, error analysis and publishing to the .joblib package and marketlens.js.">
+      <figcaption data-en="The 90% range comes from the errors the model made out of sample during walk-forward.">El rango del 90 % sale de los errores que el modelo cometió fuera de muestra durante el walk-forward.</figcaption>
     </figure>
     <figure class="diagrama" role="tabpanel" id="dg-agente" aria-labelledby="tab-agente" hidden>
-      <img src="img/agente.svg" alt="Secuencia del agente: el usuario pregunta, la API envía los mensajes a Groq, Groq pide una herramienta, la API lee el paquete del modelo y devuelve el resultado, y Groq redacta la respuesta." loading="lazy">
-      <figcaption>El agente no responde de memoria: pide los datos a las herramientas, que leen el mismo modelo que usa esta página.</figcaption>
+      <img src="img/agente.svg" loading="lazy" alt="Secuencia del agente: el usuario pregunta, la API envía los mensajes a Groq, Groq pide una herramienta, la API lee el paquete del modelo y devuelve el resultado, y Groq redacta la respuesta." data-en-alt="Agent sequence: the user asks, the API sends the messages to Groq, Groq requests a tool, the API reads the model package and returns the result, and Groq writes the answer.">
+      <figcaption data-en="The agent doesn't answer from memory: it asks its tools for the data, and they read the same model this page uses.">El agente no responde de memoria: pide los datos a las herramientas, que leen el mismo modelo que usa esta página.</figcaption>
     </figure>
   </div>
 </section>
@@ -260,67 +304,69 @@
   <div class="contenedor">
     <div class="repo">
       <div>
-        <span class="sobretitulo">Código abierto para revisar</span>
-        <h2>Todo el proyecto está en GitHub</h2>
-        <p class="secundario">El pipeline de datos y del modelo, la API, este sitio, las pruebas y los notebooks. Cada cambio en la rama <code>main</code> se publica solo en Render.</p>
-        <a class="boton" href="https://github.com/felipegarcian/marketlens" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver el repositorio</a>
+        <span class="sobretitulo" data-en="Open source, ready to review">Código abierto para revisar</span>
+        <h2 data-en="The whole project is on GitHub">Todo el proyecto está en GitHub</h2>
+        <p class="secundario" data-en="The data and model pipeline, the API, this site, the tests and the notebooks. Every change to the <code>main</code> branch deploys itself to Render.">El pipeline de datos y del modelo, la API, este sitio, las pruebas y los notebooks. Cada cambio en la rama <code>main</code> se publica solo en Render.</p>
+        <a class="boton" href="https://github.com/felipegarcian/marketlens" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="View the repository">Ver el repositorio</span></a>
       </div>
-      <ul class="repo-arbol" aria-label="Estructura del repositorio">
-        <li><code>src/retorno5d/</code><span>datos, variables, walk-forward, métricas y entrenamiento</span></li>
-        <li><code>api/</code><span>FastAPI: /pronostico, /analisis y /agente</span></li>
-        <li><code>sitio_web/</code><span>esta página y el agente</span></li>
-        <li><code>tests/</code><span>31 pruebas: columnas, fuga de información, API</span></li>
-        <li><code>notebooks/</code><span>exploración original y pipeline completo</span></li>
-        <li><code>render.yaml</code><span>despliegue de la API y el sitio</span></li>
+      <ul class="repo-arbol" aria-label="Estructura del repositorio" data-en-aria-label="Repository structure">
+        <li><code>src/retorno5d/</code><span data-en="data, features, walk-forward, metrics and training">datos, variables, walk-forward, métricas y entrenamiento</span></li>
+        <li><code>api/</code><span data-en="FastAPI: /pronostico, /analisis and /agente">FastAPI: /pronostico, /analisis y /agente</span></li>
+        <li><code>sitio_web/</code><span data-en="this page and the agent">esta página y el agente</span></li>
+        <li><code>tests/</code><span data-en="33 tests: columns, information leakage, API">33 pruebas: columnas, fuga de información, API</span></li>
+        <li><code>notebooks/</code><span data-en="original exploration and full pipeline">exploración original y pipeline completo</span></li>
+        <li><code>render.yaml</code><span data-en="deployment of the API and the site">despliegue de la API y el sitio</span></li>
       </ul>
     </div>
   </div>
 </section>
 
-<!-- ============================================================ Agente -->
-<div class="franja" id="agente">
+<!-- ============================================================ Agente (cierre: misma acción que el héroe) -->
+<section class="franja" id="agente" aria-labelledby="titulo-agente">
   <div class="contenedor">
     <div>
-      <span class="sobretitulo">Agente con IA</span>
-      <h2>Pregúntale al agente de MarketLens</h2>
-      <p>Un experto en este proyecto, disponible en el botón de abajo a la derecha. Consulta el modelo y su backtest para explicarte la proyección, el análisis del error, los datos, el walk-forward, la arquitectura y las lecciones aprendidas. No da recomendaciones de inversión.</p>
-      <a class="boton" href="agente.html" data-abrir-chat>Abrir el chat</a>
+      <span class="sobre" data-en="AI agent">Agente con IA</span>
+      <h2 id="titulo-agente" data-en="Got a question? <em>Ask the agent.</em>">¿Te quedó una duda? <em>Pregúntale al agente.</em></h2>
+      <p data-en="An expert on this project, always one click away in the bottom-right corner. It queries the model and its backtest to explain the forecast, the error analysis, the data, walk-forward, the architecture and the lessons learned. It doesn't give investment advice.">Un experto en este proyecto, siempre a un clic en la esquina inferior derecha. Consulta el modelo y su backtest para explicarte la proyección, el análisis del error, los datos, el walk-forward, la arquitectura y las lecciones aprendidas. No da recomendaciones de inversión.</p>
+      <a class="boton naranja" href="agente.html" data-abrir-chat><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-en="Ask the AI agent">Pregúntale al agente</span></a>
     </div>
-    <div class="chips" aria-label="Ejemplos de preguntas">
-      <button type="button" data-preguntar>¿Cuál es la proyección de Bancolombia?</button>
-      <button type="button" data-preguntar>¿Qué significa un intervalo del 90 %?</button>
-      <button type="button" data-preguntar>¿Le gana a un modelo ingenuo?</button>
-      <button type="button" data-preguntar>¿Por qué se purgan 4 días?</button>
-      <button type="button" data-preguntar>¿Qué lecciones aprendieron?</button>
+    <div class="chips" aria-label="Ejemplos de preguntas" data-en-aria-label="Sample questions">
+      <button type="button" data-preguntar data-en="What's the Bancolombia forecast?">¿Cuál es la proyección de Bancolombia?</button>
+      <button type="button" data-preguntar data-en="What does a 90% interval mean?">¿Qué significa un intervalo del 90 %?</button>
+      <button type="button" data-preguntar data-en="Does it beat a naive model?">¿Le gana a un modelo ingenuo?</button>
+      <button type="button" data-preguntar data-en="Why purge 4 days?">¿Por qué se purgan 4 días?</button>
+      <button type="button" data-preguntar data-en="What lessons did you learn?">¿Qué lecciones aprendieron?</button>
     </div>
   </div>
-</div>
+</section>
 
 <!-- ============================================================ Equipo -->
 <section class="seccion" id="equipo">
   <div class="contenedor">
-    <span class="sobretitulo">Equipo</span>
-    <h2>Quiénes hacemos MarketLens</h2>
+    <span class="sobretitulo" data-en="Team">Equipo</span>
+    <h2 data-en="Who builds MarketLens">Quiénes hacemos MarketLens</h2>
     <div class="equipo">
       <div class="persona"><span class="inicial" aria-hidden="true">LG</span><div><b>Luis Felipe García</b></div></div>
       <div class="persona"><span class="inicial" aria-hidden="true">MT</span><div><b>María del Carmen Torres Jaramillo</b></div></div>
       <div class="persona"><span class="inicial" aria-hidden="true">VH</span><div><b>Valeria Henao</b></div></div>
     </div>
-    <p class="secundario" style="margin-top:1.5rem;max-width:46rem">Proyecto académico de aprendizaje automático. MarketLens no es una recomendación de inversión ni promete ganancias: mide qué tan confiable es un pronóstico.</p>
+    <p class="secundario" style="margin-top:1.5rem;max-width:46rem" data-en="Final project for the Artificial Intelligence course at Estud-IA (group C2-IA-LM18-G4). MarketLens is not investment advice and promises no returns: it measures how reliable a forecast is.">Proyecto final del curso de Inteligencia Artificial de Estud-IA (grupo C2-IA-LM18-G4). MarketLens no es una recomendación de inversión ni promete ganancias: mide qué tan confiable es un pronóstico.</p>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="contenedor">
-    <span>MarketLens · proyecto académico · <span id="actualizado"></span></span>
-    <span><a href="https://github.com/felipegarcian/marketlens" target="_blank" rel="noopener">GitHub</a> · <a href="agente.html">Agente</a> · <a href="privacidad.html">Privacidad</a></span>
+    <span><span data-en="MarketLens · Estud-IA final project ·">MarketLens · proyecto final Estud-IA ·</span> <span id="actualizado"></span></span>
+    <span><a href="https://github.com/felipegarcian/marketlens" target="_blank" rel="noopener">GitHub</a> · <a href="agente.html" data-en="Agent">Agente</a> · <a href="privacidad.html" data-en="Privacy">Privacidad</a></span>
   </div>
 </footer>
 
 <script src="datos/marketlens.js?v=2"></script>
-<script src="js/graficas.js?v=3"></script>
-<script src="js/app.js?v=5"></script>
-<script src="js/chat.js?v=1"></script>
+<script src="js/idioma.js?v=3"></script>
+<script src="js/graficas.js?v=4"></script>
+<script src="js/app.js?v=6"></script>
+<script src="js/esfera.js?v=3"></script>
+<script src="js/chat.js?v=2"></script>
 </body>
 </html>

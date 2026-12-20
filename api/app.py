@@ -288,6 +288,17 @@ class Mensaje(BaseModel):
 
 class Conversacion(BaseModel):
     mensajes: list[Mensaje] = Field(min_length=1, max_length=12)
+    idioma: Literal["es", "en"] = "es"  # idioma de la página desde la que se pregunta
+
+
+# Se agrega al final de las instrucciones cuando la pregunta llega desde la versión en inglés.
+INSTRUCCION_INGLES = (
+    "\n\nLANGUAGE OVERRIDE: the user is on the English version of the site. Reply in natural, native "
+    "English (not a translation of Spanish phrasing), plain text, using a decimal point and no space "
+    "before the percent sign (3.9%). Keep every other rule above. Site section names in English: "
+    "Forecast, Error analysis, How we forecast, Training, How it's built, and the GitHub repository. "
+    "If the user writes in Spanish, answer in Spanish."
+)
 
 
 def crear_cliente(clave: str):
@@ -309,7 +320,8 @@ def agente(c: Conversacion, request: Request):
     limitar(request, "agente")
 
     cliente = crear_cliente(clave)
-    mensajes = [{"role": "system", "content": instrucciones()}] + [
+    sistema = instrucciones() + (INSTRUCCION_INGLES if c.idioma == "en" else "")
+    mensajes = [{"role": "system", "content": sistema}] + [
         {"role": "user" if m.rol == "usuario" else "assistant", "content": m.contenido}
         for m in c.mensajes
     ]
