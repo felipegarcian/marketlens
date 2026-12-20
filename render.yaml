@@ -21,7 +21,7 @@ services:
       - key: GROQ_API_KEY       # Render la pide en el panel; nunca se escribe en el repositorio
         sync: false
       - key: ORIGENES           # CORS: solo el sitio publicado puede llamar a la API
-        value: https://marketlens.onrender.com
+        value: https://marketlens-6xix.onrender.com
       - key: DOCS_ACTIVAS       # oculta /docs en producción
         value: "false"
 

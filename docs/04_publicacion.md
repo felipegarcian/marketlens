@@ -77,6 +77,9 @@ Virginia, Python 3.12.10) y el sitio estático (`marketlens`).
 
 Desde entonces, cada `git push` a `main` vuelve a desplegar automáticamente.
 
+**Direcciones publicadas:** sitio `https://marketlens-6xix.onrender.com` (Render agregó el sufijo
+porque `marketlens` estaba tomado) y API `https://api-marketlens.onrender.com`.
+
 **Plan gratis:** la API se duerme tras 15 minutos sin visitas y tarda cerca de un minuto en
 despertar (el sitio lo avisa y, si no responde, usa su copia estática). Hay 750 horas gratis de
 instancia al mes por cuenta; el tiempo dormido no cuenta. El sitio estático no se duerme.
