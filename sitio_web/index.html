@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MarketLens · Proyecciones a 5 días que muestran cuánto pueden fallar</title>
 <meta name="description" content="MarketLens estima el retorno a 5 días de Ecopetrol y Bancolombia con un intervalo del 90 % y muestra con honestidad qué tan bien ha funcionado.">
-<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="estilos.css?v=7">
 </head>
 <body>
 <header class="barra">
@@ -15,11 +15,13 @@
       MarketLens
     </a>
     <nav aria-label="Secciones">
+      <a href="#proyeccion">Proyección</a>
+      <a class="fuerte" href="#error">Análisis del error</a>
       <a href="#metodo">Cómo proyectamos</a>
       <a href="#entrenamiento">Entrenamiento</a>
-      <a href="#error">Análisis del error</a>
-      <a href="#construccion">Cómo está construido</a>
-      <a class="destacado" href="agente.html">Pregúntale al agente</a>
+      <a href="#construccion">Construcción</a>
+      <a class="github" href="https://github.com/felipegarcian/marketlens" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>GitHub</a>
+      <a class="destacado" href="agente.html" data-abrir-chat>Pregúntale al agente</a>
     </nav>
   </div>
 </header>
@@ -30,6 +32,10 @@
   <div class="contenedor">
     <h1>Proyecciones a 5 días que muestran <em>cuánto pueden fallar</em>.</h1>
     <p class="bajada">MarketLens estima el retorno a 5 días hábiles de Ecopetrol y Bancolombia con un rango del 90 % y publica su historial de aciertos y errores. No es una recomendación de inversión.</p>
+    <div class="accesos">
+      <a class="boton" href="#error">Ver el análisis del error</a>
+      <a class="boton secundario-b" href="https://github.com/felipegarcian/marketlens" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Código en GitHub</a>
+    </div>
   </div>
 </section>
 
@@ -37,8 +43,8 @@
 <section class="ficha" id="proyeccion">
   <div class="contenedor ficha-grid">
     <div class="principal">
-      <nav class="miga" aria-label="Ubicación"><a href="#proyeccion">Inicio</a><span aria-hidden="true">|</span><span id="q-bolsa">EC:NYSE</span></nav>
-      <h2 class="q-nombre" id="q-nombre">Ecopetrol S.A. (ADR)</h2>
+      <div class="tabs-activos" role="tablist" aria-label="Acciones en seguimiento" id="tabs-activos"></div>
+      <h2 class="q-nombre"><span id="q-nombre">Ecopetrol S.A. (ADR)</span> <span class="q-bolsa" id="q-bolsa">EC:NYSE</span></h2>
       <div class="q-precio">
         <span class="q-ultimo" id="q-ultimo">—</span>
         <span class="chip" id="q-var">—</span>
@@ -53,133 +59,61 @@
       </div>
       <div class="figura plana" id="fig-precio"><div class="grafica"></div></div>
 
-      <dl class="clave" id="q-clave"></dl>
-
       <div class="lente" aria-labelledby="titulo-lente">
         <div class="lente-cabecera">
-          <h2 id="titulo-lente">Proyección a 5 días</h2>
-          <div class="selector" role="group" aria-label="Activo">
-            <button type="button" data-activo="ecopetrol" aria-pressed="true">Ecopetrol <span class="secundario pequeno">EC</span></button>
-            <button type="button" data-activo="bancolombia" aria-pressed="false">Bancolombia <span class="secundario pequeno">CIB</span></button>
-          </div>
+          <h2 id="titulo-lente">Proyección a 5 días · <span data-nombre-activo>Ecopetrol</span></h2>
+          <div class="estado-api"><span class="punto" id="estado-punto"></span><span id="estado-texto">Cargando…</span>
+            <button type="button" class="enlace" id="actualizar">Actualizar</button></div>
         </div>
-        <button class="boton ancho" id="ver" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-          Ver proyección
-        </button>
-        <div class="resultado" id="resultado" aria-live="polite">
-          <div class="vacio">
-            <div>
-              <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="14" fill="none" stroke="#9aa1ad" stroke-width="3"/><path d="M31 31l10 10" stroke="#9aa1ad" stroke-width="4" stroke-linecap="round"/><path d="M12 24h18" stroke="#257de0" stroke-width="5" stroke-linecap="round" opacity=".35"/></svg>
-              <p style="margin:0">Pulsa <b>Ver proyección</b>.<br>Te mostramos el rango con 90 % de confianza.</p>
-            </div>
-          </div>
-        </div>
+        <div class="resultado" id="resultado" aria-live="polite"></div>
       </div>
+
+      <dl class="clave" id="q-clave"></dl>
     </div>
 
-    <aside class="lateral" aria-label="Seguimiento">
+    <aside class="lateral" aria-labelledby="titulo-variables">
       <div class="lista">
-        <div class="lista-titulo"><h2>Seguimiento</h2><span>variación diaria</span></div>
-        <ul class="cotizaciones" id="lista-activos"></ul>
+        <div class="lista-titulo"><h2 id="titulo-variables">Variables del modelo</h2><span>variación 5 días</span></div>
+        <p class="nota-lista arriba">Las cinco señales con las que el modelo proyecta <span data-nombre-activo>Ecopetrol</span>. El peso es cuánto cambia la proyección si la variable sube una desviación estándar.</p>
+        <ul class="cotizaciones" id="lista-variables"></ul>
       </div>
       <div class="lista">
-        <div class="lista-titulo"><h2>Variables del modelo</h2><span>variación 5 días</span></div>
+        <div class="lista-titulo"><h3>Contexto</h3><span>no entra al modelo</span></div>
         <ul class="cotizaciones" id="lista-contexto"></ul>
-        <p class="nota-lista">El modelo mira estas series. Elegir un activo cambia toda la página.</p>
       </div>
+      <p class="nota-lista">Fuentes: Yahoo Finance (precios diarios ajustados) y FRED, de la Reserva Federal de St. Louis (tasas, con un día de rezago), desde 2018. <a href="#metodo">Cómo se usan →</a></p>
     </aside>
   </div>
 </section>
 
-<!-- ============================================================ Las tres respuestas -->
-<section class="seccion" id="respuestas">
-  <div class="contenedor">
-    <span class="sobretitulo">Lo que hemos aprendido · <span data-nombre-activo>Ecopetrol</span></span>
-    <h2>Tres preguntas, respondidas con datos</h2>
-    <p class="intro">Medimos el modelo en <b data-campo="dias_prueba">—</b> días que nunca vio, desde <b data-campo="prueba_desde">—</b>. Estas son las respuestas honestas.</p>
-    <div class="tres">
-      <article class="tarjeta">
-        <div class="pregunta">01 · ¿Le gana a un modelo ingenuo?</div>
-        <div class="respuesta" id="r1">—</div>
-        <p id="r1-texto" class="secundario"></p>
-      </article>
-      <article class="tarjeta">
-        <div class="pregunta">02 · ¿Qué tan ancho es el margen?</div>
-        <div class="respuesta" id="r2">—</div>
-        <p id="r2-texto" class="secundario"></p>
-      </article>
-      <article class="tarjeta">
-        <div class="pregunta">03 · ¿Cuándo deja de servir?</div>
-        <div class="respuesta" id="r3">—</div>
-        <p id="r3-texto" class="secundario"></p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================ Cómo proyectamos -->
-<section class="seccion" id="metodo">
-  <div class="contenedor">
-    <span class="sobretitulo">Cómo damos la proyección</span>
-    <h2>Del mercado a un rango con 90 % de confianza</h2>
-    <p class="intro">Cada proyección sale del mismo proceso, repetido cada vez que se actualizan los datos. Nada se ajusta a mano.</p>
-    <ol class="pasos">
-      <li><h3>Datos públicos</h3><p>Precios diarios ajustados de Yahoo Finance (ADR de Ecopetrol y Bancolombia, petróleo WTI, dólar USD/COP) y tasas del Tesoro de EE. UU. de FRED, desde 2018.</p></li>
-      <li><h3>Variables sin mirar el futuro</h3><p>Cinco señales conocidas al cierre del día. Las tasas de FRED se rezagan un día porque se publican al día siguiente.</p></li>
-      <li><h3>Un modelo simple</h3><p>Regresión Ridge con variables estandarizadas. Probamos Random Forest: no fue mejor, y lo simple es más estable con datos tan ruidosos.</p></li>
-      <li><h3>Un rango con errores reales</h3><p>El intervalo del 90 % no supone una curva normal: usa los percentiles 5 y 95 de los errores que el modelo cometió fuera de muestra.</p></li>
-    </ol>
-
-    <div class="figura" id="fig-pesos">
-      <h3>Qué variables usa y cuánto pesan</h3>
-      <p class="subtitulo">Cambio en el retorno proyectado si la variable sube una desviación estándar. Los pesos son pequeños: la señal es débil.</p>
-      <div class="grafica"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================ Entrenamiento -->
-<section class="seccion" id="entrenamiento">
-  <div class="contenedor">
-    <span class="sobretitulo">Cómo lo entrenamos</span>
-    <h2>Validación walk-forward: como si lo hubiéramos usado en el pasado</h2>
-    <p class="intro">No basta con que el modelo se ajuste a la historia. Lo pusimos a pronosticar el futuro paso a paso, con la información que habría existido en cada momento, y anotamos cada acierto y cada error.</p>
-    <dl class="datos-clave">
-      <div><dt>Historia usada</dt><dd data-campo="historia">—</dd></div>
-      <div><dt>Días de prueba fuera de muestra</dt><dd data-campo="dias_prueba">—</dd></div>
-      <div><dt>Reentrenamientos</dt><dd data-campo="reentrenamientos">—</dd></div>
-      <div><dt>Separación entrenamiento/prueba</dt><dd>4 días</dd></div>
-    </dl>
-    <div class="figura" id="fig-walk">
-      <h3>Cómo avanza el backtest</h3>
-      <p class="subtitulo">Se entrena con toda la historia disponible, se dejan 4 días de separación (su resultado aún no se conocía) y se pronostican los 20 días siguientes. Luego se avanza y se repite.</p>
-      <div class="grafica"></div>
-    </div>
-    <div class="dos">
-      <div class="tarjeta">
-        <h3>Cuidados para no engañarnos</h3>
-        <ul class="secundario" style="margin:0;padding-left:1.1rem">
-          <li>Sin fuga de información: ninguna fila de entrenamiento usa precios posteriores al día del pronóstico.</li>
-          <li>Calendario de la bolsa de Nueva York: no se inventan días sin negociación.</li>
-          <li>Precio negativo del WTI (abril de 2020) tratado como dato faltante.</li>
-          <li>Pruebas automáticas que vigilan todo lo anterior.</li>
-        </ul>
-      </div>
-      <div class="tarjeta">
-        <h3>La vara de medir: dos modelos ingenuos</h3>
-        <p class="secundario" style="margin:0">Un pronóstico solo vale si supera a lo trivial. Comparamos contra <b>pronosticar 0 %</b> y contra <b>pronosticar el promedio histórico</b>, con la prueba de Diebold-Mariano: un p-valor menor que 0,05 indicaría una mejora que no es casualidad.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ============================================================ Análisis del error -->
-<section class="seccion" id="error">
+<section class="seccion destacada" id="error">
   <div class="contenedor">
     <span class="sobretitulo">Análisis del error · <span data-nombre-activo>Ecopetrol</span></span>
     <h2>Dónde acierta, dónde falla y por qué</h2>
-    <p class="intro">Todo lo que sigue sale del backtest: <span data-campo="dias_prueba">—</span> proyecciones hechas sin conocer el resultado, comparadas con lo que realmente pasó. Cambia de activo en la tarjeta de arriba.</p>
+    <p class="intro">El corazón de MarketLens. Todo lo que sigue sale del backtest: <b data-campo="dias_prueba">—</b> proyecciones hechas desde <b data-campo="prueba_desde">—</b> sin conocer el resultado, comparadas con lo que realmente pasó. Cambia de acción en las pestañas de arriba.</p>
+    <div class="kpis">
+      <article class="kpi">
+        <div class="pregunta">01 · ¿Le gana a un modelo ingenuo?</div>
+        <div class="respuesta" id="r1">—</div>
+        <p id="r1-texto"></p>
+      </article>
+      <article class="kpi">
+        <div class="pregunta">02 · ¿Qué tan ancho es el margen?</div>
+        <div class="respuesta" id="r2">—</div>
+        <p id="r2-texto"></p>
+      </article>
+      <article class="kpi">
+        <div class="pregunta">03 · ¿Cuándo deja de servir?</div>
+        <div class="respuesta" id="r3">—</div>
+        <p id="r3-texto"></p>
+      </article>
+      <article class="kpi">
+        <div class="pregunta">04 · ¿Cumple lo que promete?</div>
+        <div class="respuesta" id="r4">—</div>
+        <p id="r4-texto"></p>
+      </article>
+    </div>
 
     <div class="figura" id="fig-backtest">
       <h3>Proyección vs. realidad, día por día</h3>
@@ -235,6 +169,66 @@
   </div>
 </section>
 
+<!-- ============================================================ Cómo proyectamos -->
+<section class="seccion" id="metodo">
+  <div class="contenedor">
+    <span class="sobretitulo">Cómo damos la proyección</span>
+    <h2>Del mercado a un rango con 90 % de confianza</h2>
+    <p class="intro">Cada proyección sale del mismo proceso, repetido cada vez que se actualizan los datos. Nada se ajusta a mano.</p>
+    <ol class="pasos">
+      <li><h3>Datos públicos</h3><p>Precios diarios ajustados de Yahoo Finance (ADR de Ecopetrol y Bancolombia, petróleo WTI, dólar USD/COP) y tasas del Tesoro de EE. UU. de FRED, desde 2018.</p></li>
+      <li><h3>Variables sin mirar el futuro</h3><p>Cinco señales conocidas al cierre del día. Las tasas de FRED se rezagan un día porque se publican al día siguiente.</p></li>
+      <li><h3>Un modelo simple</h3><p>Regresión Ridge con variables estandarizadas. Probamos Random Forest: no fue mejor, y lo simple es más estable con datos tan ruidosos.</p></li>
+      <li><h3>Un rango con errores reales</h3><p>El intervalo del 90 % no supone una curva normal: usa los percentiles 5 y 95 de los errores que el modelo cometió fuera de muestra.</p></li>
+    </ol>
+
+    <div class="figura" id="fig-pesos">
+      <h3>Qué variables usa y cuánto pesan</h3>
+      <p class="subtitulo">Cambio en el retorno proyectado si la variable sube una desviación estándar. Los pesos son pequeños: la señal es débil.</p>
+      <div class="grafica"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Entrenamiento -->
+<section class="seccion" id="entrenamiento">
+  <div class="contenedor">
+    <span class="sobretitulo">Cómo lo entrenamos</span>
+    <h2>Validación walk-forward: como si lo hubiéramos usado en el pasado</h2>
+    <p class="intro">No basta con que el modelo se ajuste a la historia. Lo pusimos a pronosticar el futuro paso a paso, con la información que habría existido en cada momento, y anotamos cada acierto y cada error.</p>
+    <dl class="datos-clave">
+      <div><dt>Historia usada</dt><dd data-campo="historia">—</dd></div>
+      <div><dt>Días de prueba fuera de muestra</dt><dd data-campo="dias_prueba">—</dd></div>
+      <div><dt>Reentrenamientos</dt><dd data-campo="reentrenamientos">—</dd></div>
+      <div><dt>Separación entrenamiento/prueba</dt><dd>4 días</dd></div>
+    </dl>
+    <figure class="diagrama grande">
+      <img src="img/walk-forward.svg" alt="Validación walk-forward: la historia diaria alimenta una ventana de entrenamiento que empieza en el 70 % y crece; se purgan 4 días, se entrena Ridge, se pronostican 20 días nunca vistos y se guardan los errores reales; ese bloque se suma a la ventana y se repite 34 veces; con los 668 días de errores se calculan las métricas frente a los modelos ingenuos y el rango del 90 %." loading="lazy">
+      <figcaption>Una vuelta del walk-forward: entrenar con el pasado, saltar 4 días, pronosticar 20 días nunca vistos, anotar el error y sumar ese bloque. Se repitió 34 veces; con esos errores se calibra el rango del 90 %.</figcaption>
+    </figure>
+    <div class="figura" id="fig-walk">
+      <h3>Las vueltas en el calendario</h3>
+      <p class="subtitulo">Cada fila es una vuelta: el entrenamiento crece, se saltan 4 días de purga y se pronostican los 20 días siguientes, desde el inicio de la prueba hasta hoy.</p>
+      <div class="grafica"></div>
+    </div>
+    <div class="dos">
+      <div class="tarjeta">
+        <h3>Cuidados para no engañarnos</h3>
+        <ul class="secundario" style="margin:0;padding-left:1.1rem">
+          <li>Sin fuga de información: ninguna fila de entrenamiento usa precios posteriores al día del pronóstico.</li>
+          <li>Calendario de la bolsa de Nueva York: no se inventan días sin negociación.</li>
+          <li>Precio negativo del WTI (abril de 2020) tratado como dato faltante.</li>
+          <li>Pruebas automáticas que vigilan todo lo anterior.</li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h3>La vara de medir: dos modelos ingenuos</h3>
+        <p class="secundario" style="margin:0">Un pronóstico solo vale si supera a lo trivial. Comparamos contra <b>pronosticar 0 %</b> y contra <b>pronosticar el promedio histórico</b>, con la prueba de Diebold-Mariano: un p-valor menor que 0,05 indicaría una mejora que no es casualidad.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============================================================ Cómo está construido -->
 <section class="seccion" id="construccion">
   <div class="contenedor">
@@ -261,21 +255,43 @@
   </div>
 </section>
 
+<!-- ============================================================ Código -->
+<section class="seccion" id="codigo">
+  <div class="contenedor">
+    <div class="repo">
+      <div>
+        <span class="sobretitulo">Código abierto para revisar</span>
+        <h2>Todo el proyecto está en GitHub</h2>
+        <p class="secundario">El pipeline de datos y del modelo, la API, este sitio, las pruebas y los notebooks. Cada cambio en la rama <code>main</code> se publica solo en Render.</p>
+        <a class="boton" href="https://github.com/felipegarcian/marketlens" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver el repositorio</a>
+      </div>
+      <ul class="repo-arbol" aria-label="Estructura del repositorio">
+        <li><code>src/retorno5d/</code><span>datos, variables, walk-forward, métricas y entrenamiento</span></li>
+        <li><code>api/</code><span>FastAPI: /pronostico, /analisis y /agente</span></li>
+        <li><code>sitio_web/</code><span>esta página y el agente</span></li>
+        <li><code>tests/</code><span>31 pruebas: columnas, fuga de información, API</span></li>
+        <li><code>notebooks/</code><span>exploración original y pipeline completo</span></li>
+        <li><code>render.yaml</code><span>despliegue de la API y el sitio</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <!-- ============================================================ Agente -->
 <div class="franja" id="agente">
   <div class="contenedor">
     <div>
       <span class="sobretitulo">Agente con IA</span>
       <h2>Pregúntale al agente de MarketLens</h2>
-      <p>Un asistente que consulta el modelo y su backtest para explicarte, en lenguaje sencillo, la proyección vigente, qué tan confiable es y cómo se construyó. No da recomendaciones de inversión.</p>
-      <a class="boton" href="agente.html">Abrir el agente</a>
+      <p>Un experto en este proyecto, disponible en el botón de abajo a la derecha. Consulta el modelo y su backtest para explicarte la proyección, el análisis del error, los datos, el walk-forward, la arquitectura y las lecciones aprendidas. No da recomendaciones de inversión.</p>
+      <a class="boton" href="agente.html" data-abrir-chat>Abrir el chat</a>
     </div>
     <div class="chips" aria-label="Ejemplos de preguntas">
-      <span>¿Cuál es la proyección de Bancolombia?</span>
-      <span>¿Qué significa un intervalo del 90 %?</span>
-      <span>¿Le gana a un modelo ingenuo?</span>
-      <span>¿Cuándo falla el modelo?</span>
-      <span>¿Cómo se entrenó?</span>
+      <button type="button" data-preguntar>¿Cuál es la proyección de Bancolombia?</button>
+      <button type="button" data-preguntar>¿Qué significa un intervalo del 90 %?</button>
+      <button type="button" data-preguntar>¿Le gana a un modelo ingenuo?</button>
+      <button type="button" data-preguntar>¿Por qué se purgan 4 días?</button>
+      <button type="button" data-preguntar>¿Qué lecciones aprendieron?</button>
     </div>
   </div>
 </div>
@@ -298,12 +314,13 @@
 <footer>
   <div class="contenedor">
     <span>MarketLens · proyecto académico · <span id="actualizado"></span></span>
-    <span><a href="agente.html">Agente</a> · <a href="privacidad.html">Privacidad</a></span>
+    <span><a href="https://github.com/felipegarcian/marketlens" target="_blank" rel="noopener">GitHub</a> · <a href="agente.html">Agente</a> · <a href="privacidad.html">Privacidad</a></span>
   </div>
 </footer>
 
 <script src="datos/marketlens.js?v=2"></script>
 <script src="js/graficas.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/chat.js?v=1"></script>
 </body>
 </html>

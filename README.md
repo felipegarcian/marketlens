@@ -64,7 +64,7 @@ Las versiones interactivas están en `docs/diagramas/*.html`.
 │   ├── modelos/              Paquetes .joblib (generados por entrenar)
 │   └── requirements.txt      Versiones fijadas (generado por entrenar)
 ├── sitio_web/                Landing (index.html), agente.html, privacidad.html
-│   ├── js/                   app.js (ficha, proyección y secciones), graficas.js (SVG)
+│   ├── js/                   app.js (ficha, proyección y secciones), graficas.js (SVG), chat.js (chat flotante)
 │   ├── img/                  Diagramas del sistema
 │   └── datos/marketlens.js   Análisis y precios exportados por entrenar
 ├── docs/diagramas/           Diagramas (SVG, HTML interactivo y fuentes .json de Archify)

@@ -1,4 +1,4 @@
-// Landing de MarketLens: proyección con un clic + análisis del error.
+// Landing de MarketLens: ficha por acción, proyección activa, variables del modelo y análisis del error.
 (function () {
   "use strict";
   // Dirección de la API (sin "/" al final). En local se usa uvicorn en el puerto 8000;
@@ -17,7 +17,7 @@
   const usd = (v) => v.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " US$";
 
   let activo = "ecopetrol";
-  let proyeccionVisible = false;
+  let consulta = 0; // evita que una respuesta tardía pise la de otra acción
 
   if (!D) {
     $("#resultado").innerHTML = '<p class="aviso atencion">Faltan los datos del sitio (datos/marketlens.js). Ejecute <code>python -m retorno5d.entrenar --todos</code>.</p>';
@@ -69,25 +69,36 @@
       </dl>
       ${aviso}
       <p class="fuente">${fuente}</p>`;
-    proyeccionVisible = true;
   }
 
-  async function verProyeccion() {
-    const boton = $("#ver");
-    boton.disabled = true;
-    $("#resultado").innerHTML = '<div class="vacio"><p style="margin:0">Consultando el modelo…<br><span class="pequeno">Si la API estaba en reposo, la primera consulta puede tardar cerca de un minuto.</span></p></div>';
+  function estado(tipo, texto) {
+    $("#estado-punto").className = "punto " + tipo;
+    $("#estado-texto").textContent = texto;
+  }
+
+  // La proyección se muestra desde el inicio con la copia del último entrenamiento y se
+  // actualiza sola con la API en vivo (que en el plan gratis puede tardar en despertar).
+  async function cargarProyeccion() {
+    const id = ++consulta, a = activo;
+    const entrenado = fechaTexto(D.activos[a].entrenado.slice(0, 10));
+    pintarProyeccion(normalizarCopia(a), `Copia del entrenamiento del ${entrenado}. No es una recomendación de inversión.`);
+    estado("cargando", "Consultando la API…");
+    $("#actualizar").disabled = true;
     const control = new AbortController();
     const limite = setTimeout(() => control.abort(), 75000);
     try {
-      const r = await fetch(`${API}/pronostico/${activo}`, { signal: control.signal });
+      const r = await fetch(`${API}/pronostico/${a}`, { signal: control.signal });
       if (!r.ok) throw new Error("código " + r.status);
-      pintarProyeccion(normalizarApi(await r.json()), "Fuente: API de MarketLens en vivo · no es una recomendación de inversión.");
+      const datos = normalizarApi(await r.json());
+      if (id !== consulta) return;
+      pintarProyeccion(datos, "Fuente: API de MarketLens en vivo · no es una recomendación de inversión.");
+      estado("vivo", "En vivo");
     } catch (e) {
-      pintarProyeccion(normalizarCopia(activo),
-        `La API no respondió (${e.name === "AbortError" ? "tiempo agotado" : e.message}). Se muestra la copia del último entrenamiento (${fechaTexto(D.activos[activo].entrenado.slice(0, 10))}). No es una recomendación de inversión.`);
+      if (id !== consulta) return;
+      estado("copia", `Copia del ${entrenado} (API ${e.name === "AbortError" ? "sin respuesta" : "no disponible"})`);
     } finally {
       clearTimeout(limite);
-      boton.disabled = false;
+      if (id === consulta) $("#actualizar").disabled = false;
     }
   }
 
@@ -120,6 +131,8 @@
     const minMovil = Math.min(...an.cobertura_movil.valor);
     $("#r3").textContent = "Mercado agitado";
     $("#r3-texto").textContent = `Con volatilidad alta el rango acierta ${pct(alta.cobertura)} en vez de 90 %, y en algunas ventanas de 60 días cayó a ${pct(minMovil, 0)}. Ahí aparecen los peores fallos.`;
+    $("#r4").textContent = pct(r.cobertura);
+    $("#r4-texto").textContent = `El rango prometía acertar 90 % y acertó ${pct(r.cobertura)}: ${r.fallos_arriba + r.fallos_abajo} de ${r.dias_prueba} resultados quedaron fuera. Casi cumple, y por eso lo publicamos.`;
 
     // Gráficas
     G.pesos($("#fig-pesos .grafica"), an.importancia);
@@ -208,37 +221,85 @@
     $("#q-clave").innerHTML = filas.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join("");
   }
 
-  function pintarListas() {
-    const activos = Object.keys(D.activos).filter((a) => D.activos[a].mercado);
-    $("#lista-activos").innerHTML = activos.map((a) => {
+  // Pestañas con las acciones en seguimiento
+  function pintarTabs() {
+    const activos = ["ecopetrol", "bancolombia"].filter((a) => D.activos[a] && D.activos[a].mercado);
+    $("#tabs-activos").innerHTML = activos.map((a) => {
       const M = D.activos[a].mercado;
-      return `<li><button type="button" class="fila-q" data-activo="${a}" aria-pressed="${a === activo}">
-        <span><span class="sim">${TICKER[a]}</span><span class="nom">${NOMBRES[a]}</span></span>
+      return `<button type="button" role="tab" class="tab-activo" data-activo="${a}" aria-selected="${a === activo}">
+        <span class="tab-id"><span class="sim">${TICKER[a]}</span><span class="nom">${NOMBRES[a]}</span></span>
         <span class="spark" data-spark="${a}"></span>
         <span class="valores"><span class="val">${numero(M.ultimo)} US$</span>${chip(M.var_1d, { texto: true })}</span>
-      </button></li>`;
+      </button>`;
     }).join("");
     activos.forEach((a) => {
       const M = D.activos[a].mercado;
       G.sparkline(document.querySelector(`[data-spark="${a}"]`), M.valores.slice(-21), M.var_1d >= 0);
     });
-    const ctx = D.contexto || [];
-    $("#lista-contexto").innerHTML = ctx.map((c, i) => `<li><div class="fila-q">
-        <span><span class="sim">${c.simbolo}</span><span class="nom">${c.nombre}</span></span>
-        <span class="spark" data-ctx="${i}"></span>
-        <span class="valores"><span class="val">${valorContexto(c)}</span>${chip(c.var_5d, { tasa: c.es_tasa, texto: true })}</span>
-      </div></li>`).join("");
-    ctx.forEach((c, i) => G.sparkline(document.querySelector(`[data-ctx="${i}"]`), c.valores.slice(-21), c.var_5d >= 0));
+  }
+
+  // Volatilidad diaria móvil de 20 días (desviación de los retornos logarítmicos)
+  function volatilidadMovil(valores, ventana = 20, puntos = 21) {
+    const ret = valores.slice(1).map((v, i) => Math.log(v / valores[i]));
+    const salida = [];
+    for (let fin = ret.length - puntos + 1; fin <= ret.length; fin++) {
+      const tramo = ret.slice(fin - ventana, fin);
+      const media = tramo.reduce((s, x) => s + x, 0) / tramo.length;
+      salida.push(Math.sqrt(tramo.reduce((s, x) => s + (x - media) ** 2, 0) / (tramo.length - 1)));
+    }
+    return salida;
+  }
+
+  // Variables del modelo: qué son, por qué importan, su último dato y su peso para la acción elegida
+  const POR_QUE = {
+    ret_activo_5d: "Impulso reciente del ADR",
+    vol_activo_20d: "Qué tan agitada está la acción (diaria)",
+    ret_wti_5d: "Mueve los ingresos de Ecopetrol",
+    ret_usdcop_5d: "Los ADR cotizan en dólares",
+    curva_10y_2y: "Apetito por riesgo en EE. UU.",
+  };
+  function filaVariable({ sim, nom, peso, valor, chipHtml, spark, sube }, i, grupo) {
+    const pesoTxt = peso === undefined ? "" :
+      `<span class="peso">peso ${peso >= 0 ? "+" : "−"}${pp(Math.abs(peso), 2)} pp</span>`;
+    return { html: `<li><div class="fila-q">
+        <span><span class="sim">${sim}</span><span class="nom">${nom}</span>${pesoTxt}</span>
+        <span class="spark" data-${grupo}="${i}"></span>
+        <span class="valores"><span class="val">${valor}</span>${chipHtml || ""}</span>
+      </div></li>`, spark, sube, grupo, i };
+  }
+  function pintarVariables() {
+    const A = D.activos[activo], M = A.mercado, ctx = D.contexto || [];
+    const peso = Object.fromEntries((A.analisis.importancia || []).map((v) => [v.variable, v.valor]));
+    const de = (s) => ctx.find((c) => c.simbolo === s);
+    const filas = [];
+    if (M) {
+      filas.push({ variable: "ret_activo_5d", sim: `Retorno 5 d · ${TICKER[activo]}`, valor: pctSigno(M.var_5d, 2), spark: M.valores.slice(-21), sube: M.var_5d >= 0 });
+      const vol = volatilidadMovil(M.valores);
+      filas.push({ variable: "vol_activo_20d", sim: `Volatilidad 20 d`, valor: pct(M.vol_20d, 2), spark: vol, sube: true });
+    }
+    [["ret_wti_5d", "WTI", "Petróleo WTI"], ["ret_usdcop_5d", "USD/COP", "Dólar USD/COP"], ["curva_10y_2y", "10A–2A", "Curva 10A–2A"]]
+      .forEach(([variable, s, sim]) => {
+        const c = de(s);
+        if (c) filas.push({ variable, sim, valor: valorContexto(c), chipHtml: chip(c.var_5d, { tasa: c.es_tasa, texto: true }), spark: c.valores.slice(-21), sube: c.var_5d >= 0 });
+      });
+    const hechas = filas.map((f, i) => filaVariable({ ...f, nom: POR_QUE[f.variable], peso: peso[f.variable] }, i, "var"));
+    $("#lista-variables").innerHTML = hechas.map((h) => h.html).join("");
+    const extra = ctx.filter((c) => c.simbolo === "S&P 500").map((c, i) => filaVariable({
+      sim: c.simbolo, nom: "Bolsa de EE. UU.", valor: valorContexto(c),
+      chipHtml: chip(c.var_5d, { texto: true }), spark: c.valores.slice(-21), sube: c.var_5d >= 0 }, i, "ctx"));
+    $("#lista-contexto").innerHTML = extra.map((h) => h.html).join("");
+    [...hechas, ...extra].forEach((h) => G.sparkline(document.querySelector(`[data-${h.grupo}="${h.i}"]`), h.spark, h.sube));
   }
 
   // ------------------------------------------------------------ Eventos
   function elegir(nuevo) {
     if (!D.activos[nuevo] || nuevo === activo) return;
     activo = nuevo;
-    document.querySelectorAll("[data-activo]").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.activo === activo)));
+    document.querySelectorAll("[data-activo]").forEach((o) => o.setAttribute("aria-selected", String(o.dataset.activo === activo)));
     pintarFicha();
+    pintarVariables();
     pintarAnalisis();
-    if (proyeccionVisible) verProyeccion();
+    cargarProyeccion();
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-activo]");
@@ -255,8 +316,19 @@
       document.getElementById(o.getAttribute("aria-controls")).hidden = o !== t;
     });
   }));
-  $("#ver").addEventListener("click", verProyeccion);
-  pintarListas();
+  $("#actualizar").addEventListener("click", cargarProyeccion);
+  // Flechas izquierda/derecha entre las pestañas de acciones
+  $("#tabs-activos").addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    const tabs = [...document.querySelectorAll(".tab-activo")];
+    const i = tabs.indexOf(document.activeElement);
+    const sig = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+    sig.focus();
+    elegir(sig.dataset.activo);
+  });
+  pintarTabs();
   pintarFicha();
+  pintarVariables();
   pintarAnalisis();
+  cargarProyeccion();
 })();

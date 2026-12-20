@@ -1,0 +1,216 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Validación walk-forward de MarketLens",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/walk-forward.html",
+    "legend": {
+      "entries": {
+        "database": {
+          "label": "Datos y errores guardados"
+        },
+        "backend": {
+          "label": "Paso del proceso"
+        },
+        "security": {
+          "label": "Control contra fuga de información"
+        },
+        "external": {
+          "label": "Referencia ingenua"
+        },
+        "frontend": {
+          "label": "Resultado publicado"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "datos",
+      "label": "Historia"
+    },
+    {
+      "id": "modelo",
+      "label": "Modelo"
+    },
+    {
+      "id": "prueba",
+      "label": "Prueba fuera de muestra"
+    },
+    {
+      "id": "evaluacion",
+      "label": "Evaluación"
+    }
+  ],
+  "mainPath": [
+    "historia",
+    "ventana",
+    "purga",
+    "entrenar",
+    "pronostico",
+    "errores",
+    "metricas",
+    "intervalo"
+  ],
+  "nodes": [
+    {
+      "id": "historia",
+      "lane": "datos",
+      "col": 0,
+      "type": "database",
+      "label": "Historia diaria",
+      "sublabel": "2018 → hoy · EC y CIB",
+      "explanation": "Precios de Yahoo Finance y tasas de FRED desde enero de 2018, en el calendario de la bolsa de Nueva York."
+    },
+    {
+      "id": "ventana",
+      "lane": "datos",
+      "col": 1,
+      "type": "backend",
+      "label": "Ventana de entrenamiento",
+      "sublabel": "empieza en el 70 % · crece",
+      "explanation": "La ventana es expansiva: arranca con el 70 % inicial de la historia y en cada vuelta suma el bloque ya evaluado."
+    },
+    {
+      "id": "purga",
+      "lane": "datos",
+      "col": 2,
+      "type": "security",
+      "label": "Purga de 4 días",
+      "sublabel": "respuesta aún desconocida",
+      "explanation": "Las últimas 4 filas de la ventana tienen un retorno a 5 días que todavía no se conocía; se descartan para no usar información del futuro."
+    },
+    {
+      "id": "entrenar",
+      "lane": "modelo",
+      "col": 2,
+      "type": "backend",
+      "label": "Entrenar Ridge",
+      "sublabel": "variables estandarizadas"
+    },
+    {
+      "id": "pronostico",
+      "lane": "prueba",
+      "col": 3,
+      "type": "backend",
+      "label": "Pronosticar 20 días",
+      "sublabel": "días nunca vistos"
+    },
+    {
+      "id": "errores",
+      "lane": "prueba",
+      "col": 4,
+      "type": "database",
+      "label": "Errores reales",
+      "sublabel": "pronóstico − resultado"
+    },
+    {
+      "id": "ingenuos",
+      "lane": "evaluacion",
+      "col": 3,
+      "type": "external",
+      "label": "Modelos ingenuos",
+      "sublabel": "0 % y promedio"
+    },
+    {
+      "id": "metricas",
+      "lane": "evaluacion",
+      "col": 4,
+      "type": "backend",
+      "label": "Métricas",
+      "sublabel": "MAE · Diebold-Mariano"
+    },
+    {
+      "id": "intervalo",
+      "lane": "evaluacion",
+      "col": 5,
+      "type": "frontend",
+      "label": "Rango del 90 %",
+      "sublabel": "percentiles 5 y 95"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-historia",
+      "from": "historia",
+      "to": "ventana",
+      "label": "70 % inicial",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-purga",
+      "from": "ventana",
+      "to": "purga",
+      "label": "separar"
+    },
+    {
+      "id": "e-entrenar",
+      "from": "purga",
+      "to": "entrenar",
+      "label": "entrenar",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-pronostico",
+      "from": "entrenar",
+      "to": "pronostico",
+      "label": "pronosticar",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-errores",
+      "from": "pronostico",
+      "to": "errores",
+      "label": "comparar",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-vuelta",
+      "from": "errores",
+      "to": "ventana",
+      "label": "sumar bloque · 34 vueltas",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "e-metricas",
+      "from": "errores",
+      "to": "metricas",
+      "label": "668 días",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-ingenuos",
+      "from": "ingenuos",
+      "to": "metricas",
+      "label": "comparar"
+    },
+    {
+      "id": "e-intervalo",
+      "from": "metricas",
+      "to": "intervalo",
+      "label": "calibrar",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Cifras",
+      "items": [
+        "34 reentrenamientos, uno cada 20 días hábiles",
+        "668 días de prueba desde abril de 2024"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Por qué la purga",
+      "items": [
+        "El retorno a 5 días de esas filas aún no se conocía",
+        "Sin purga, el backtest usaba información del futuro"
+      ]
+    }
+  ]
+}
