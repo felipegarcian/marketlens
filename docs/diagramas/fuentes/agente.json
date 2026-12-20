@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Cómo responde el agente de MarketLens",
+    "locale": "es",
+    "output": "docs/diagramas/agente.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "usuario",
+      "type": "external",
+      "label": "Usuario",
+      "sublabel": "navegador"
+    },
+    {
+      "id": "sitio",
+      "type": "frontend",
+      "label": "agente.html",
+      "sublabel": "historial local"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API /agente",
+      "sublabel": "FastAPI en Render"
+    },
+    {
+      "id": "groq",
+      "type": "cloud",
+      "label": "Groq",
+      "sublabel": "gpt-oss-120b"
+    },
+    {
+      "id": "herramientas",
+      "type": "backend",
+      "label": "Herramientas",
+      "sublabel": "consultar_*"
+    },
+    {
+      "id": "paquetes",
+      "type": "database",
+      "label": "Paquetes .joblib",
+      "sublabel": "modelo y backtest"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 228,
+      "label": "Pregunta"
+    },
+    {
+      "from": 230,
+      "to": 482,
+      "label": "Consulta de datos reales"
+    },
+    {
+      "from": 486,
+      "to": 586,
+      "label": "Respuesta"
+    }
+  ],
+  "messages": [
+    {
+      "id": "pregunta",
+      "from": "usuario",
+      "to": "sitio",
+      "y": 160,
+      "label": "pregunta"
+    },
+    {
+      "id": "post",
+      "from": "sitio",
+      "to": "api",
+      "y": 185,
+      "label": "POST /agente (últimos 10)",
+      "variant": "emphasis",
+      "note": "Valida 1–12 mensajes de hasta 500 caracteres y aplica límites por IP"
+    },
+    {
+      "id": "llamada",
+      "from": "api",
+      "to": "groq",
+      "y": 240,
+      "label": "mensajes + herramientas",
+      "variant": "emphasis",
+      "note": "Incluye las instrucciones del Secret File"
+    },
+    {
+      "id": "pide",
+      "from": "groq",
+      "to": "api",
+      "y": 300,
+      "label": "pide consultar_proyeccion",
+      "variant": "return",
+      "note": "Hasta 5 rondas de herramientas"
+    },
+    {
+      "id": "ejecuta",
+      "from": "api",
+      "to": "herramientas",
+      "y": 360,
+      "label": "ejecutar(activo)"
+    },
+    {
+      "id": "lee",
+      "from": "herramientas",
+      "to": "paquetes",
+      "y": 388,
+      "label": "lee el paquete"
+    },
+    {
+      "id": "datos",
+      "from": "paquetes",
+      "to": "herramientas",
+      "y": 416,
+      "label": "rango 90 % + backtest",
+      "variant": "return"
+    },
+    {
+      "id": "json",
+      "from": "herramientas",
+      "to": "api",
+      "y": 444,
+      "label": "resultado JSON",
+      "variant": "return"
+    },
+    {
+      "id": "resultado",
+      "from": "api",
+      "to": "groq",
+      "y": 472,
+      "label": "resultado de la herramienta"
+    },
+    {
+      "id": "redacta",
+      "from": "groq",
+      "to": "api",
+      "y": 500,
+      "label": "respuesta en español",
+      "variant": "return",
+      "note": "Sin recomendaciones de inversión ni cifras inventadas"
+    },
+    {
+      "id": "devuelve",
+      "from": "api",
+      "to": "sitio",
+      "y": 550,
+      "label": "200 {respuesta}",
+      "variant": "return"
+    },
+    {
+      "id": "muestra",
+      "from": "sitio",
+      "to": "usuario",
+      "y": 576,
+      "label": "muestra la respuesta",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "sitio",
+      "from": 180,
+      "to": 582,
+      "type": "frontend"
+    },
+    {
+      "participant": "api",
+      "from": 185,
+      "to": 556,
+      "type": "backend"
+    },
+    {
+      "participant": "groq",
+      "from": 235,
+      "to": 506,
+      "type": "cloud"
+    },
+    {
+      "participant": "herramientas",
+      "from": 355,
+      "to": 450,
+      "type": "backend"
+    },
+    {
+      "participant": "paquetes",
+      "from": 383,
+      "to": 422,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Datos, no memoria",
+      "items": [
+        "El modelo de lenguaje pide los datos a las herramientas",
+        "Las cifras salen del mismo paquete que usa el landing"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Protecciones",
+      "items": [
+        "Sin GROQ_API_KEY o con AGENTE_ACTIVO=false responde 503",
+        "La API no guarda conversaciones; el historial vive en el navegador"
+      ]
+    }
+  ]
+}

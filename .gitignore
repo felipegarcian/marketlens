@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Datos descargados: se regeneran con datos.descargar()
+data/raw/
+
+# Corridas de experimentos (la bitácora resultados.csv sí se versiona)
+reportes/experimentos/*/
+
+# Los paquetes del modelo en api/modelos/ SÍ se versionan: Render los necesita.
+
+# Instrucciones completas del agente: se cargan en Render como Secret File (no van al repositorio).
+secretos/
+
+# Trabajo local: diagramas en proceso, paquetes para compartir y configuración del editor
+.archify/
+dist/
+.claude/

@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Pipeline de ML de MarketLens",
+    "locale": "es",
+    "output": "docs/diagramas/pipeline.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Fuentes"
+    },
+    {
+      "label": "Preparación"
+    },
+    {
+      "label": "Validación"
+    },
+    {
+      "label": "Entrenamiento"
+    },
+    {
+      "label": "Publicación"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "yahoo",
+      "type": "external",
+      "label": "Yahoo Finance",
+      "sublabel": "precios ajustados",
+      "stage": 0
+    },
+    {
+      "id": "fred",
+      "type": "external",
+      "label": "FRED",
+      "sublabel": "tasas del Tesoro",
+      "stage": 0
+    },
+    {
+      "id": "limpieza",
+      "type": "backend",
+      "label": "Limpieza",
+      "sublabel": "datos.py",
+      "tag": "calendario NYSE",
+      "stage": 1,
+      "explanation": "Renombra columnas por ticker, usa el calendario en que cotiza el ADR, rezaga FRED un día, trata el WTI negativo como faltante y limpia saltos espurios del USD/COP."
+    },
+    {
+      "id": "variables",
+      "type": "backend",
+      "label": "Variables",
+      "sublabel": "features.py",
+      "tag": "5 + objetivo",
+      "stage": 1,
+      "explanation": "Retorno y volatilidad del activo, retorno del WTI y del USD/COP a 5 días y pendiente de la curva 10 años - 2 años. Objetivo: retorno a 5 días hacia adelante."
+    },
+    {
+      "id": "walk",
+      "type": "backend",
+      "label": "Walk-forward",
+      "sublabel": "validacion.py",
+      "tag": "34 reentrenos",
+      "stage": 2,
+      "explanation": "Primer entrenamiento con el 70 % de la historia, reentrenamiento cada 20 días y purga de 4 días entre entrenamiento y prueba para no usar información del futuro."
+    },
+    {
+      "id": "metricas",
+      "type": "backend",
+      "label": "Métricas",
+      "sublabel": "metricas.py",
+      "tag": "Diebold-Mariano",
+      "stage": 2,
+      "explanation": "MAE, RMSE, R² frente a pronosticar cero, acierto de dirección, cobertura y ancho del rango, y prueba de Diebold-Mariano contra los modelos ingenuos."
+    },
+    {
+      "id": "final",
+      "type": "backend",
+      "label": "Modelo final",
+      "sublabel": "entrenar.py · Ridge",
+      "stage": 3
+    },
+    {
+      "id": "analisis",
+      "type": "backend",
+      "label": "Análisis del error",
+      "sublabel": "analisis.py",
+      "stage": 3
+    },
+    {
+      "id": "paquete",
+      "type": "database",
+      "label": "Paquete .joblib",
+      "sublabel": "api/modelos",
+      "stage": 4
+    },
+    {
+      "id": "copia",
+      "type": "database",
+      "label": "marketlens.js",
+      "sublabel": "sitio_web/datos",
+      "stage": 4
+    }
+  ],
+  "flows": [
+    {
+      "id": "precios",
+      "from": "yahoo",
+      "to": "limpieza",
+      "label": "precios diarios",
+      "variant": "emphasis"
+    },
+    {
+      "id": "tasas",
+      "from": "fred",
+      "to": "limpieza",
+      "label": "tasas diarias"
+    },
+    {
+      "id": "serie",
+      "from": "limpieza",
+      "to": "variables",
+      "label": "serie limpia",
+      "variant": "emphasis"
+    },
+    {
+      "id": "xy",
+      "from": "variables",
+      "to": "walk",
+      "label": "X, y a 5 días",
+      "variant": "emphasis"
+    },
+    {
+      "id": "backtest",
+      "from": "walk",
+      "to": "metricas",
+      "label": "predicción + rango",
+      "variant": "emphasis"
+    },
+    {
+      "id": "historia",
+      "from": "variables",
+      "to": "final",
+      "label": "historia completa"
+    },
+    {
+      "id": "cuantiles",
+      "from": "walk",
+      "to": "final",
+      "label": "errores P5 / P95"
+    },
+    {
+      "id": "resultados",
+      "from": "metricas",
+      "to": "analisis",
+      "label": "métricas"
+    },
+    {
+      "id": "modelo",
+      "from": "final",
+      "to": "paquete",
+      "label": "modelo + pronóstico",
+      "variant": "emphasis"
+    },
+    {
+      "id": "informe",
+      "from": "analisis",
+      "to": "paquete",
+      "label": "informe del error"
+    },
+    {
+      "id": "sitio",
+      "from": "paquete",
+      "to": "copia",
+      "label": "exportar_sitio",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Ruta principal",
+      "items": [
+        "De los precios a un paquete con modelo, rango del 90 % y pronóstico",
+        "El rango sale de los percentiles 5 y 95 de los errores fuera de muestra"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Cuidados contra la fuga",
+      "items": [
+        "Purga de 4 días entre entrenamiento y prueba",
+        "FRED se rezaga un día porque se publica al día siguiente"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Resultado honesto",
+      "items": [
+        "Ningún modelo superó con significancia a pronosticar 0 % o el promedio",
+        "Cobertura del rango del 90 %: 86,8 % Ecopetrol y 88,0 % Bancolombia"
+      ]
+    }
+  ]
+}

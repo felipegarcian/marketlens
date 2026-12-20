@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arquitectura de MarketLens",
+    "locale": "es",
+    "output": "docs/diagramas/arquitectura.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "yahoo",
+      "type": "external",
+      "label": "Yahoo Finance",
+      "sublabel": "EC, CIB, WTI, USD/COP, S&P 500"
+    },
+    {
+      "id": "fred",
+      "type": "external",
+      "label": "FRED",
+      "sublabel": "tasas DGS10 y T10Y2Y"
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "Pipeline retorno5d",
+      "sublabel": "src/retorno5d · Python",
+      "tag": "walk-forward",
+      "explanation": "Descarga y limpia los datos, construye las cinco variables, valida con walk-forward (34 reentrenamientos, 668 días de prueba), entrena la regresión Ridge final y calcula el análisis del error."
+    },
+    {
+      "id": "crudos",
+      "type": "database",
+      "label": "data/raw",
+      "sublabel": "respaldo CSV"
+    },
+    {
+      "id": "paquetes",
+      "type": "database",
+      "label": "Paquetes .joblib",
+      "sublabel": "modelo, rango 90 %, análisis"
+    },
+    {
+      "id": "copia",
+      "type": "database",
+      "label": "marketlens.js",
+      "sublabel": "copia estática del análisis"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API FastAPI",
+      "sublabel": "app.py · /pronostico /agente",
+      "tag": "límites por IP"
+    },
+    {
+      "id": "secreto",
+      "type": "security",
+      "label": "Secret File",
+      "sublabel": "instrucciones del agente"
+    },
+    {
+      "id": "groq",
+      "type": "cloud",
+      "label": "Groq",
+      "sublabel": "LLM gpt-oss-120b"
+    },
+    {
+      "id": "sitio",
+      "type": "frontend",
+      "label": "Sitio MarketLens",
+      "sublabel": "landing, agente, privacidad"
+    },
+    {
+      "id": "usuario",
+      "type": "external",
+      "label": "Inversionista",
+      "sublabel": "navegador"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Entrenamiento local",
+      "wraps": [
+        "pipeline",
+        "crudos"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Render (web service)",
+      "wraps": [
+        "api",
+        "secreto"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "descarga-yahoo",
+      "from": "yahoo",
+      "to": "pipeline",
+      "label": "precios diarios"
+    },
+    {
+      "id": "descarga-fred",
+      "from": "fred",
+      "to": "pipeline",
+      "label": "CSV de tasas"
+    },
+    {
+      "id": "respaldo",
+      "from": "pipeline",
+      "to": "crudos",
+      "label": "guarda CSV"
+    },
+    {
+      "id": "empaqueta",
+      "from": "pipeline",
+      "to": "paquetes",
+      "label": "joblib",
+      "variant": "emphasis"
+    },
+    {
+      "id": "exporta",
+      "from": "pipeline",
+      "to": "copia",
+      "label": "exporta análisis"
+    },
+    {
+      "id": "carga",
+      "from": "paquetes",
+      "to": "api",
+      "label": "carga al iniciar",
+      "variant": "emphasis"
+    },
+    {
+      "id": "instrucciones",
+      "from": "secreto",
+      "to": "api",
+      "label": "instrucciones",
+      "variant": "security"
+    },
+    {
+      "id": "chat",
+      "from": "api",
+      "to": "groq",
+      "label": "chat + herramientas"
+    },
+    {
+      "id": "visita",
+      "from": "usuario",
+      "to": "sitio",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "consulta",
+      "from": "sitio",
+      "to": "api",
+      "label": "GET /pronostico · POST /agente",
+      "variant": "emphasis"
+    },
+    {
+      "id": "respaldo-estatico",
+      "from": "copia",
+      "to": "sitio",
+      "label": "gráficas y respaldo",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Entrenamiento",
+      "items": [
+        "Se ejecuta en local con python -m retorno5d.entrenar --todos --descargar",
+        "Produce un paquete por activo y la copia estática para el sitio"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Publicación",
+      "items": [
+        "La API corre en Render y carga los .joblib al iniciar",
+        "El sitio usa la API y, si no responde, la copia estática"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Seguridad del agente",
+      "items": [
+        "GROQ_API_KEY y las instrucciones viven solo en Render",
+        "Límites por IP y global; AGENTE_ACTIVO lo apaga sin redesplegar"
+      ]
+    }
+  ]
+}

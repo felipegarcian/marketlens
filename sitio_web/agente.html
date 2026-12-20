@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agente · MarketLens</title>
+<link rel="stylesheet" href="estilos.css?v=5">
+<style>
+  .chat-pagina { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.4rem 0; }
+  .chat-caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: 1.4rem; padding: 1.2rem; }
+  #chat { display: flex; flex-direction: column; gap: .7rem; min-height: 16rem; max-height: 60vh; overflow-y: auto; padding: .2rem; }
+  .msg { max-width: 88%; padding: .75rem 1rem; border-radius: 1.1rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+  .msg.agente { background: #f1f3f6; align-self: flex-start; border-bottom-left-radius: .3rem; }
+  .msg.usuario { background: var(--noche); color: #fff; align-self: flex-end; border-bottom-right-radius: .3rem; }
+  .msg.error { background: #ffe9e6; color: #7a1c10; align-self: flex-start; }
+  #envio { display: flex; gap: .6rem; margin-top: 1rem; }
+  #texto { flex: 1; min-width: 0; padding: .85rem 1.1rem; font: inherit; border: 2px solid var(--linea); border-radius: 3rem; }
+  #texto:focus { border-color: var(--lente); outline: none; }
+  #envio .boton { padding: .8rem 1.4rem; }
+  .sugerencias { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+  .sugerencias button { font: inherit; font-size: .92rem; padding: .5rem .95rem; border-radius: 2rem; border: 1.5px solid var(--lente-osc); background: transparent; color: var(--lente-osc); cursor: pointer; }
+  .sugerencias button:hover { background: var(--lente-osc); color: #fff; }
+  .reiniciar { background: none; border: 0; color: var(--gris); text-decoration: underline; cursor: pointer; font: inherit; font-size: .9rem; padding: 0; }
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="contenedor">
+    <a class="marca" href="index.html" aria-label="MarketLens, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="none" stroke="#12a38a" stroke-width="3"/><path d="M8 17l4-4 3 3 5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.5 21.5L28 28" stroke="#12a38a" stroke-width="3.4" stroke-linecap="round"/></svg>
+      MarketLens
+    </a>
+    <nav aria-label="Secciones"><a href="index.html#proyeccion">Proyección</a><a href="index.html#error">Análisis del error</a><a class="destacado" href="index.html">Volver al inicio</a></nav>
+  </div>
+</header>
+
+<main class="chat-pagina">
+  <span class="sobretitulo">Agente MarketLens</span>
+  <h1 style="font-size:clamp(2rem,5vw,2.8rem)">Pregúntale al agente</h1>
+  <p class="secundario">Consulta el modelo y su backtest para explicarte la proyección vigente, qué tan confiable es y cómo se construyó. <b>No da recomendaciones de inversión.</b> Es un prototipo: no escribas datos personales ni de tus inversiones. Tus mensajes se envían a un proveedor externo de modelos de lenguaje (Groq) para generar la respuesta; consulta la <a href="privacidad.html">política de privacidad</a>.</p>
+  <div class="chat-caja">
+    <div id="chat" role="log" aria-live="polite" aria-label="Conversación"></div>
+    <div class="sugerencias" id="sugerencias">
+      <button type="button">¿Cuál es la proyección de Ecopetrol?</button>
+      <button type="button">¿Qué tan confiable es el modelo de Bancolombia?</button>
+      <button type="button">¿Qué significa un intervalo del 90 %?</button>
+      <button type="button">¿Cuándo falla el modelo?</button>
+      <button type="button">¿Cómo lo entrenaron?</button>
+    </div>
+    <form id="envio">
+      <input id="texto" maxlength="500" autocomplete="off" aria-label="Tu mensaje" placeholder="Escribe tu pregunta">
+      <button class="boton">Enviar</button>
+    </form>
+  </div>
+  <p style="margin-top:1rem"><button class="reiniciar" id="reiniciar" type="button">Empezar una conversación nueva</button></p>
+</main>
+<footer>
+  <div class="contenedor"><span>MarketLens · proyecto académico · no es una recomendación de inversión</span><span><a href="privacidad.html">Privacidad</a></span></div>
+</footer>
+
+<script>
+// Dirección de la API (sin "/" al final). En local se usa uvicorn en el puerto 8000.
+const LOCAL = ["localhost", "127.0.0.1", ""].includes(location.hostname);
+const API = new URLSearchParams(location.search).get("api")
+  || (LOCAL ? "http://127.0.0.1:8000" : "https://api-marketlens.onrender.com");
+
+const chat = document.getElementById("chat");
+const texto = document.getElementById("texto");
+const boton = document.querySelector("#envio .boton");
+let historial = [];
+
+function mostrar(contenido, clase) {
+  const d = document.createElement("div");
+  d.className = "msg " + clase;
+  d.textContent = contenido;
+  chat.append(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+
+function iniciar() {
+  historial = [];
+  chat.replaceChildren();
+  document.getElementById("sugerencias").hidden = false;
+  mostrar("Hola, soy el agente de MarketLens. Puedo darte la proyección a 5 días de Ecopetrol o Bancolombia, explicarte qué tan confiable ha sido y cómo la calculamos. ¿Qué quieres saber?", "agente");
+}
+
+async function enviar(mensaje) {
+  mensaje = mensaje.trim();
+  if (!mensaje) return;
+  document.getElementById("sugerencias").hidden = true;
+  mostrar(mensaje, "usuario");
+  historial.push({ rol: "usuario", contenido: mensaje });
+  texto.value = "";
+  boton.disabled = true;
+  const espera = mostrar("Pensando… (la primera vez puede tardar cerca de un minuto)", "agente");
+
+  let enviados = historial.slice(-10);
+  while (enviados.length && enviados[0].rol !== "usuario") enviados.shift();
+  const control = new AbortController();
+  const limite = setTimeout(() => control.abort(), 90000);
+  try {
+    const r = await fetch(API + "/agente", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensajes: enviados }),
+      signal: control.signal
+    });
+    const cuerpo = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      throw new Error(typeof cuerpo.detail === "string" ? cuerpo.detail : "No fue posible enviar el mensaje (código " + r.status + ").");
+    }
+    espera.textContent = cuerpo.respuesta;
+    historial.push({ rol: "agente", contenido: cuerpo.respuesta });
+  } catch (error) {
+    historial.pop();
+    espera.className = "msg error";
+    espera.textContent = error.name === "AbortError"
+      ? "La consulta tardó demasiado. Intenta de nuevo."
+      : error.message === "Failed to fetch" ? "No fue posible conectar con el agente. Revisa que la API esté en línea e intenta de nuevo." : error.message;
+  } finally {
+    clearTimeout(limite);
+    boton.disabled = false;
+    chat.scrollTop = chat.scrollHeight;
+    texto.focus();
+  }
+}
+
+document.getElementById("envio").addEventListener("submit", (e) => { e.preventDefault(); if (!boton.disabled) enviar(texto.value); });
+document.querySelectorAll("#sugerencias button").forEach((b) => b.addEventListener("click", () => enviar(b.textContent)));
+document.getElementById("reiniciar").addEventListener("click", iniciar);
+iniciar();
+</script>
+</body>
+</html>

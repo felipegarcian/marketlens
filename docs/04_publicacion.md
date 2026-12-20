@@ -1,0 +1,114 @@
+# Publicación de MarketLens: modelo, API, sitio y agente
+
+Esquema: **modelo `.joblib` → API FastAPI en Render (con agente) → sitio web estático**.
+Lo que se publica es el intervalo del **90 %**. En el backtest acertó 86,8 % (Ecopetrol) y 88,0 %
+(Bancolombia), cerca de lo prometido. El valor central se muestra solo como referencia porque el
+modelo todavía no supera a los modelos ingenuos.
+
+## 1. Entrenar y generar los datos del sitio
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+```powershell
+python -m retorno5d.entrenar --todos --descargar
+```
+
+Esto escribe:
+
+| Archivo | Para qué |
+|---|---|
+| `api/modelos/modelo_ecopetrol.joblib`, `modelo_bancolombia.joblib` | Modelo, variables, cuantiles del error, métricas, pronóstico del último cierre y el **análisis del error** completo |
+| `api/requirements.txt` | Versiones exactas (incluye `openai`, el cliente que usa el agente con Groq) |
+| `sitio_web/datos/marketlens.js` | Copia estática del análisis, del pronóstico, de los precios del último año y de las variables de contexto (WTI, USD/COP, S&P 500, curva de tasas). El landing la usa para las gráficas y como respaldo si la API no responde. Es `.js` (no `.json`) para que el sitio funcione también abriendo el archivo directamente |
+
+> El pronóstico se calcula al entrenar. Para tenerlo al día, reentrene después de cada cierre y
+> vuelva a publicar `api/` y `sitio_web/`.
+
+## 2. Probar en local
+
+API (terminal 1):
+
+```powershell
+.\.venv\Scripts\python -m uvicorn app:app --app-dir api --reload
+```
+
+Sitio (terminal 2):
+
+```powershell
+.\.venv\Scripts\python -m http.server 5500 --directory sitio_web
+```
+
+Abra http://localhost:5500. En local el sitio llama a `http://127.0.0.1:8000`; para apuntar a otra
+API agregue `?api=https://su-api.onrender.com`.
+
+Para probar el agente en local, defina la clave y las instrucciones **en esa terminal** antes de
+levantar la API (no la escriba en ningún archivo del proyecto):
+
+```powershell
+$env:GROQ_API_KEY = Read-Host "Clave de Groq"; $env:INSTRUCCIONES_RUTA = "secretos\instrucciones.txt"
+```
+
+### Endpoints
+
+| Método y ruta | Qué devuelve |
+|---|---|
+| `GET /` | Estado y activos cargados |
+| `GET /activos` | Modelo, variables, fecha de datos y métricas de cada activo |
+| `GET /pronostico/{activo}` | Rango del 90 % (por defecto; `?nivel=0.65` también existe), rango en precio, valor central, backtest y aviso |
+| `GET /analisis/{activo}` | Análisis del error: serie del backtest, cobertura móvil, por volatilidad, por semestre, histograma, peores fallos, pesos |
+| `POST /predecir/{activo}` | Escenario "qué pasaría si" con variables propias |
+| `POST /agente` | Chat. Recibe `{"mensajes": [{"rol": "usuario", "contenido": "..."}]}` (1–12 mensajes de hasta 500 caracteres) |
+
+## 3. Publicar la API en Render
+
+1. Suba el proyecto a GitHub. Los `.joblib` de `api/modelos/` **sí** van en el repositorio; la
+   carpeta `secretos/` **no** (está en `.gitignore`).
+2. Render → *New Web Service* → el repositorio.
+3. **Root Directory:** `api`
+4. **Build Command:** `pip install -r requirements.txt`
+5. **Start Command:** `uvicorn app:app --host 0.0.0.0 --port $PORT`
+6. **Environment → Environment Variables:**
+
+| Variable | Valor |
+|---|---|
+| `PYTHON_VERSION` | La que imprimió `entrenar` (`3.12.10`) |
+| `GROQ_API_KEY` | Clave creada en console.groq.com. Solo aquí: nunca en el chat, en GitHub ni en el HTML |
+| `ORIGENES` | Dirección del sitio publicado, sin `/` final (CORS) |
+| `DOCS_ACTIVAS` | `false` en producción para ocultar `/docs` |
+| `AGENTE_ACTIVO` | `false` apaga el agente sin redesplegar código (interruptor de emergencia) |
+| `AGENTE_MODELO` | Opcional; por defecto `openai/gpt-oss-120b` |
+| `AGENTE_MAX_POR_MIN`, `AGENTE_MAX_POR_DIA`, `AGENTE_MAX_GLOBAL_DIA` | Opcionales; límites de mensajes (20 / 100 / 300) |
+
+   **No** defina `API_KEY`: el sitio es público y no puede guardar una clave secreta.
+
+7. **Environment → Secret Files:** cree `instrucciones.txt` y pegue el contenido de
+   `secretos/instrucciones.txt`. Render lo deja en `/etc/secrets/instrucciones.txt` y la API lo lee
+   desde allí. Sin ese archivo el agente usa unas instrucciones básicas incluidas en `app.py`.
+8. Pruebe `https://<su-api>.onrender.com/` y luego una pregunta en la página del agente.
+
+## 4. Publicar el sitio
+
+Render *Static Site* (Root Directory `sitio_web`, sin build) o GitHub Pages. Si la dirección de la
+API no es `https://api-marketlens.onrender.com`, cámbiela en la constante `API` de
+`sitio_web/js/app.js` y de `sitio_web/agente.html`.
+
+Al publicar una versión nueva del sitio, suba el número `?v=` de los enlaces a `estilos.css` y a
+los `.js` en los HTML, para que los navegadores no muestren la versión guardada en caché.
+
+## 5. Seguridad y privacidad del agente
+
+* La clave de Groq vive solo en Render. Si se expone, revóquela en Groq y cree otra.
+* Las instrucciones completas no se publican; el repositorio solo tiene una versión básica.
+* La API no guarda conversaciones; el historial vive en el navegador. Los mensajes se envían a Groq
+  (explicado en `privacidad.html`).
+* Límites por IP y globales en memoria, más `AGENTE_ACTIVO` para apagarlo.
+* El agente solo responde sobre Ecopetrol, Bancolombia y la metodología; consulta los datos con dos
+  herramientas (`consultar_proyeccion`, `consultar_desempeno`) en vez de inventarlos, y no da
+  recomendaciones de inversión.
+
+## 6. Diagramas
+
+Los diagramas se hicieron con Archify. Sus fuentes están en `docs/diagramas/fuentes/*.json`; los SVG
+de `docs/diagramas/` se copian a `sitio_web/img/` para el sitio.

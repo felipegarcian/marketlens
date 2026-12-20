@@ -1,0 +1,7 @@
+# Finales de línea LF en el repositorio (Render corre en Linux)
+* text=auto eol=lf
+
+# Archivos binarios: no se tocan
+*.joblib binary
+*.png binary
+*.zip binary
