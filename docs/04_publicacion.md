@@ -61,7 +61,27 @@ $env:GROQ_API_KEY = Read-Host "Clave de Groq"; $env:INSTRUCCIONES_RUTA = "secret
 | `POST /predecir/{activo}` | Escenario "qué pasaría si" con variables propias |
 | `POST /agente` | Chat. Recibe `{"mensajes": [{"rol": "usuario", "contenido": "..."}]}` (1–12 mensajes de hasta 500 caracteres) |
 
-## 3. Publicar la API en Render
+## 3. Publicar en Render con el Blueprint (recomendado)
+
+El archivo `render.yaml` describe los dos servicios: la API (`api-marketlens`, plan gratis, región
+Virginia, Python 3.12.10) y el sitio estático (`marketlens`).
+
+1. Suba el repositorio a GitHub.
+2. Render → **New → Blueprint** → conecte GitHub y elija el repositorio. Render lee `render.yaml`.
+3. Render pide el valor de `GROQ_API_KEY`: péguelo allí (solo allí). Confirme con **Apply**.
+4. Cuando la API exista: **api-marketlens → Environment → Secret Files → Add**, con nombre
+   `instrucciones.txt` y el contenido de `secretos/instrucciones.txt`. Guarde; Render redespliega.
+5. Revise las direcciones que asignó Render. Si no son `https://api-marketlens.onrender.com` y
+   `https://marketlens.onrender.com` (porque el nombre ya estaba tomado), cambie `ORIGENES` en la API
+   y la constante `API` en `sitio_web/js/app.js` y `sitio_web/agente.html`, y suba el cambio.
+
+Desde entonces, cada `git push` a `main` vuelve a desplegar automáticamente.
+
+**Plan gratis:** la API se duerme tras 15 minutos sin visitas y tarda cerca de un minuto en
+despertar (el sitio lo avisa y, si no responde, usa su copia estática). Hay 750 horas gratis de
+instancia al mes por cuenta; el tiempo dormido no cuenta. El sitio estático no se duerme.
+
+## 3b. Publicar la API a mano (sin Blueprint)
 
 1. Suba el proyecto a GitHub. Los `.joblib` de `api/modelos/` **sí** van en el repositorio; la
    carpeta `secretos/` **no** (está en `.gitignore`).
