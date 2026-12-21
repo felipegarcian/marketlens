@@ -256,7 +256,7 @@
       <button type="button" role="tab" aria-selected="false" aria-controls="dg-agente" id="tab-agente" data-en="Agent">Agente</button>
     </div>
     <figure class="diagrama" role="tabpanel" id="dg-arquitectura" aria-labelledby="tab-arquitectura">
-      <img src="img/arquitectura.svg" data-en-src="img/arquitectura-en.svg" loading="lazy" alt="Arquitectura: Yahoo Finance y FRED alimentan el pipeline retorno5d, que produce los paquetes .joblib y la copia estática; la API FastAPI en Render carga los paquetes, lee las instrucciones del Secret File y conversa con Groq; el sitio consulta la API." data-en-alt="Architecture: Yahoo Finance and FRED feed the retorno5d pipeline, which produces the .joblib packages and the static snapshot; the FastAPI API on Render loads the packages, reads its instructions from the Secret File and talks to Groq; the site queries the API.">
+      <img src="img/arquitectura.svg" data-en-src="img/arquitectura-en.svg" loading="lazy" alt="Arquitectura: Yahoo Finance y FRED alimentan el pipeline retorno5d, que produce los paquetes .joblib y la copia estática; la API FastAPI en Render carga los paquetes, lee las instrucciones del Secret File y conversa con el proveedor de modelos de lenguaje (Groq por defecto); el sitio consulta la API." data-en-alt="Architecture: Yahoo Finance and FRED feed the retorno5d pipeline, which produces the .joblib packages and the static snapshot; the FastAPI API on Render loads the packages, reads its instructions from the Secret File and talks to the language model provider (Groq by default); the site queries the API.">
       <figcaption data-en="Training runs locally; the API and the agent live on Render; the site uses the API and falls back to its static snapshot if it doesn't respond.">El entrenamiento corre en local; la API y el agente viven en Render; el sitio usa la API y, si no responde, su copia estática.</figcaption>
     </figure>
     <figure class="diagrama" role="tabpanel" id="dg-pipeline" aria-labelledby="tab-pipeline" hidden>
@@ -264,7 +264,7 @@
       <figcaption data-en="The 90% range comes from the errors the model made out of sample during walk-forward.">El rango del 90 % sale de los errores que el modelo cometió fuera de muestra durante el walk-forward.</figcaption>
     </figure>
     <figure class="diagrama" role="tabpanel" id="dg-agente" aria-labelledby="tab-agente" hidden>
-      <img src="img/agente.svg" data-en-src="img/agente-en.svg" loading="lazy" alt="Secuencia del agente: el usuario pregunta, la API envía los mensajes a Groq, Groq pide una herramienta, la API lee el paquete del modelo y devuelve el resultado, y Groq redacta la respuesta." data-en-alt="Agent sequence: the user asks, the API sends the messages to Groq, Groq requests a tool, the API reads the model package and returns the result, and Groq writes the answer.">
+      <img src="img/agente.svg" data-en-src="img/agente-en.svg" loading="lazy" alt="Secuencia del agente: el usuario pregunta, la API envía los mensajes al modelo de lenguaje (Groq por defecto), el modelo pide una herramienta, la API lee el paquete del modelo y devuelve el resultado, y el modelo redacta la respuesta." data-en-alt="Agent sequence: the user asks, the API sends the messages to the language model (Groq by default), the model requests a tool, the API reads the model package and returns the result, and the model writes the answer.">
       <figcaption data-en="The agent doesn't answer from memory: it asks its tools for the data, and they read the same model this page uses.">El agente no responde de memoria: pide los datos a las herramientas, que leen el mismo modelo que usa esta página.</figcaption>
     </figure>
   </div>
@@ -337,11 +337,11 @@
   </div>
 </footer>
 
-<script src="datos/marketlens.js?v=2"></script>
+<script src="datos/marketlens.js?v=3"></script>
 <script src="js/idioma.js?v=4"></script>
 <script src="js/graficas.js?v=5"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=10"></script>
 <script src="js/lente.js?v=5"></script>
-<script src="js/chat.js?v=2"></script>
+<script src="js/chat.js?v=3"></script>
 </body>
 </html>

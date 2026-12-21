@@ -1,6 +1,6 @@
 # Ficha del proyecto — MarketLens
 
-**Equipo:** Luis Felipe García · María del Carmen Torres Jaramillo · Valeria Henao. **Publicación:** intervalo del 90 % (mejor calibrado que el de 65 %), landing con proyección en un clic, análisis del error y agente con Groq (ver [04_publicacion.md](04_publicacion.md)).
+**Equipo:** Luis Felipe García · María del Carmen Torres Jaramillo · Valeria Henao. **Publicación:** intervalo del 90 % (mejor calibrado que el de 65 %), landing con proyección en un clic, análisis del error y agente con un proveedor LLM compatible con OpenAI, hoy Groq (ver [04_publicacion.md](04_publicacion.md)).
 
 ## Problema
 

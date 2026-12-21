@@ -65,8 +65,8 @@
     {
       "id": "groq",
       "type": "cloud",
-      "label": "Groq",
-      "sublabel": "LLM gpt-oss-120b"
+      "label": "Proveedor LLM",
+      "sublabel": "Groq por defecto"
     },
     {
       "id": "sitio",
@@ -194,7 +194,7 @@
       "dot": "rose",
       "title": "Seguridad del agente",
       "items": [
-        "GROQ_API_KEY y las instrucciones viven solo en Render",
+        "La clave del proveedor LLM y las instrucciones viven solo en Render",
         "Límites por IP y global; AGENTE_ACTIVO lo apaga sin redesplegar"
       ]
     }

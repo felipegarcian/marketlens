@@ -20,7 +20,7 @@ Esto escribe:
 | Archivo | Para qué |
 |---|---|
 | `api/modelos/modelo_ecopetrol.joblib`, `modelo_bancolombia.joblib` | Modelo, variables, cuantiles del error, métricas, pronóstico del último cierre y el **análisis del error** completo |
-| `api/requirements.txt` | Versiones exactas (incluye `openai`, el cliente que usa el agente con Groq) |
+| `api/requirements.txt` | Versiones exactas (incluye `openai`, el cliente con que el agente habla con el proveedor LLM) |
 | `sitio_web/datos/marketlens.js` | Copia estática del análisis, del pronóstico, de los precios del último año y de las variables de contexto (WTI, USD/COP, S&P 500, curva de tasas). El landing la usa para las gráficas y como respaldo si la API no responde. Es `.js` (no `.json`) para que el sitio funcione también abriendo el archivo directamente |
 
 > El pronóstico se calcula al entrenar. Para tenerlo al día, reentrene después de cada cierre y
@@ -109,6 +109,7 @@ instancia al mes por cuenta; el tiempo dormido no cuenta. El sitio estático no 
 | `DOCS_ACTIVAS` | `false` en producción para ocultar `/docs` |
 | `AGENTE_ACTIVO` | `false` apaga el agente sin redesplegar código (interruptor de emergencia) |
 | `AGENTE_MODELO` | Opcional; por defecto `openai/gpt-oss-120b` |
+| `AGENTE_URL`, `AGENTE_API_KEY`, `AGENTE_TIMEOUT` | Opcionales; solo para cambiar de proveedor LLM (ver sección 7) |
 | `AGENTE_MAX_POR_MIN`, `AGENTE_MAX_POR_DIA`, `AGENTE_MAX_GLOBAL_DIA` | Opcionales; límites de mensajes (20 / 100 / 300) |
 
    **No** defina `API_KEY`: el sitio es público y no puede guardar una clave secreta.
@@ -129,10 +130,12 @@ los `.js` en los HTML, para que los navegadores no muestren la versión guardada
 
 ## 5. Seguridad y privacidad del agente
 
-* La clave de Groq vive solo en Render. Si se expone, revóquela en Groq y cree otra.
+* La clave del proveedor LLM (hoy Groq) vive solo en Render. Si se expone, revóquela en el
+  proveedor y cree otra.
 * Las instrucciones completas no se publican; el repositorio solo tiene una versión básica.
-* La API no guarda conversaciones; el historial vive en el navegador. Los mensajes se envían a Groq
-  (explicado en `privacidad.html`).
+* La API no guarda conversaciones; el historial vive en el navegador. Los mensajes se envían al
+  proveedor LLM, hoy Groq (explicado en `privacidad.html`; si cambia de proveedor, actualice esa
+  página y la nota del chat en `sitio_web/js/chat.js` y `agente.html`).
 * Límites por IP y globales en memoria, más `AGENTE_ACTIVO` para apagarlo.
 * El agente solo responde sobre Ecopetrol, Bancolombia y la metodología; consulta los datos con dos
   herramientas (`consultar_proyeccion`, `consultar_desempeno`) en vez de inventarlos, y no da
@@ -142,3 +145,34 @@ los `.js` en los HTML, para que los navegadores no muestren la versión guardada
 
 Los diagramas se hicieron con Archify. Sus fuentes están en `docs/diagramas/fuentes/*.json`; los SVG
 de `docs/diagramas/` se copian a `sitio_web/img/` para el sitio.
+
+## 7. Cambiar el proveedor del modelo de lenguaje
+
+El agente usa el cliente `openai` contra cualquier API **compatible con OpenAI** que acepte llamadas
+a herramientas (*tool calling*). Groq es el valor por defecto y lo que está publicado hoy; cambiar de
+proveedor es solo configuración:
+
+| Proveedor | `AGENTE_URL` | Clave | `AGENTE_MODELO` (ejemplo) |
+|---|---|---|---|
+| Groq (por defecto) | *(sin definir)* `https://api.groq.com/openai/v1` | `GROQ_API_KEY` o `AGENTE_API_KEY` | `openai/gpt-oss-120b` |
+| OpenRouter | `https://openrouter.ai/api/v1` | `AGENTE_API_KEY` (clave de openrouter.ai) | `openai/gpt-oss-120b` u otro con herramientas |
+| Ollama (local) | `http://localhost:11434/v1` | `AGENTE_API_KEY=local` (no se valida) | `gpt-oss:20b`, `qwen2.5:7b` |
+| LM Studio (local) | `http://localhost:1234/v1` | `AGENTE_API_KEY=local` | el nombre que muestre LM Studio |
+
+A tener en cuenta:
+
+* **Modelo con herramientas.** Sin *tool calling* el agente no puede consultar el modelo de MarketLens.
+  Los modelos pequeños (7-8B) usan peor las herramientas y escriben peor en español: pruébelos con
+  las preguntas típicas antes de publicarlos.
+* **Un modelo local no corre en Render gratis** (512 MB de RAM) ni Render puede llegar a su
+  computador: sirve para desarrollo, o para producción en un servidor propio al que apunte `AGENTE_URL`.
+* **Tiempo de espera.** En CPU una respuesta puede superar los 30 s: suba `AGENTE_TIMEOUT`.
+* `reasoning_effort: "low"` solo se envía a Groq con modelos `gpt-oss`; con otros proveedores se omite.
+* **Privacidad.** Actualice `privacidad.html`, la nota del chat (`sitio_web/js/chat.js`) y
+  `agente.html` con el proveedor nuevo. Con un modelo local los mensajes no salen de su servidor.
+
+Para probar otro proveedor en local, defínalo en la terminal antes de levantar la API:
+
+```powershell
+$env:AGENTE_URL = "http://localhost:11434/v1"; $env:AGENTE_API_KEY = "local"; $env:AGENTE_MODELO = "qwen2.5:7b"
+```

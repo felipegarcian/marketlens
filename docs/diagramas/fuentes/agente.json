@@ -29,8 +29,8 @@
     {
       "id": "groq",
       "type": "cloud",
-      "label": "Groq",
-      "sublabel": "gpt-oss-120b"
+      "label": "Proveedor LLM",
+      "sublabel": "Groq por defecto"
     },
     {
       "id": "herramientas",
@@ -205,7 +205,7 @@
       "dot": "rose",
       "title": "Protecciones",
       "items": [
-        "Sin GROQ_API_KEY o con AGENTE_ACTIVO=false responde 503",
+        "Sin clave del proveedor o con AGENTE_ACTIVO=false responde 503",
         "La API no guarda conversaciones; el historial vive en el navegador"
       ]
     }

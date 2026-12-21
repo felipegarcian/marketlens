@@ -20,7 +20,9 @@ Preguntas que responde:
    60 días con solo 63 % de aciertos.
 
 El sitio muestra la proyección con un clic, explica cómo se calcula y entrena, presenta el análisis
-del error y trae un **agente** (Groq) que responde preguntas consultando el modelo.
+del error y trae un **agente** que responde preguntas consultando el modelo. El agente usa un modelo de
+lenguaje con API compatible con OpenAI: hoy Groq, y se puede cambiar a OpenRouter o a un modelo local
+(Ollama, LM Studio) con variables de entorno, sin tocar código.
 
 > **Estado (2026-12-20): fase de validación.** Ver [bitácora](docs/03_bitacora_experimentos.md) y
 > [criterios go/no-go](docs/01_ficha_proyecto.md#criterios-de-decisión-go--no-go).
@@ -31,7 +33,7 @@ del error y trae un **agente** (Groq) que responde preguntas consultando el mode
 
 Los datos públicos entran al pipeline `retorno5d`, que valida el modelo con walk-forward y genera un
 paquete `.joblib` por activo. La API FastAPI en Render carga esos paquetes, sirve la proyección y
-conecta el agente con Groq. El sitio consulta la API y, si no responde, usa una copia estática.
+conecta el agente con el proveedor de modelos de lenguaje (Groq por defecto). El sitio consulta la API y, si no responde, usa una copia estática.
 Más diagramas: [pipeline de ML](docs/diagramas/pipeline.svg) y [secuencia del agente](docs/diagramas/agente.svg).
 Las versiones interactivas están en `docs/diagramas/*.html`.
 
@@ -42,7 +44,7 @@ Las versiones interactivas están en `docs/diagramas/*.html`.
 | [docs/01_ficha_proyecto.md](docs/01_ficha_proyecto.md) | Problema, datos, variables, validación, criterios de decisión, riesgos |
 | [docs/02_revision_notebook.md](docs/02_revision_notebook.md) | Hallazgos del notebook original (incluye un error crítico de columnas) y su corrección |
 | [docs/03_bitacora_experimentos.md](docs/03_bitacora_experimentos.md) | Resultados de cada experimento y próximos pasos |
-| [docs/04_publicacion.md](docs/04_publicacion.md) | Cómo entrenar y publicar la API, el sitio y el agente (Render, Groq, Secret File) |
+| [docs/04_publicacion.md](docs/04_publicacion.md) | Cómo entrenar y publicar la API, el sitio y el agente (Render, proveedor LLM, Secret File) |
 | [docs/05_sustentacion.md](docs/05_sustentacion.md) | Guía de la sustentación final: recorrido de 10 minutos, lecciones, próximos pasos y preguntas |
 
 ## Estructura
@@ -116,12 +118,12 @@ El rango del 90 % no es más *preciso* (es más ancho), sino mejor **calibrado**
 backtest acertó 87–88 %. Para una decisión con dinero interesa más un rango que casi siempre contiene
 el resultado que uno estrecho que falla una de cada tres veces.
 
-## Hallazgos principales del notebook original
-
 Un rango se considera **calibrado** si su cobertura queda a ±5 puntos del nivel prometido. Cubrir de
 más no es un acierto: significa un rango más ancho de lo necesario. El veredicto (`calibrado`,
 `demasiado ancho` o `demasiado angosto`) se calcula en `metricas.veredicto_cobertura` y llega a la
 bitácora, a la API, al agente y al texto del sitio.
+
+## Hallazgos principales del notebook original
 
 | # | Hallazgo | Cómo lo resuelve y lo vigila el proyecto |
 |---|---|---|

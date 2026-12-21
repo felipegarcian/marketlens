@@ -10,7 +10,7 @@ el recorrido se puede hacer sobre el sitio, el notebook y los diagramas.
 | Min. | Punto que pide el curso | Qué mostrar | Mensaje clave |
 |---|---|---|---|
 | 0–2 | **1. Problema resuelto** | Landing: titular y ficha de Ecopetrol | Los inversionistas pequeños deciden con "predicciones" que no dicen cuánta incertidumbre tienen ni cómo les ha ido. Preguntamos: ¿se le puede ganar a un modelo ingenuo?, ¿qué tan ancho es el error?, ¿cuándo deja de servir? |
-| 2–5 | **2. Cómo se resolvió** | Pestañas "Cómo está construido" (arquitectura y pipeline) y, de forma general, `notebooks/02_pipeline_walk_forward.ipynb` | Datos públicos (Yahoo Finance y FRED, desde 2018), 5 variables sin mirar el futuro, regresión Ridge, validación walk-forward con 34 reentrenamientos y 668 días de prueba, rango del 90 % con los errores reales fuera de muestra. API FastAPI en Render y agente con Groq |
+| 2–5 | **2. Cómo se resolvió** | Pestañas "Cómo está construido" (arquitectura y pipeline) y, de forma general, `notebooks/02_pipeline_walk_forward.ipynb` | Datos públicos (Yahoo Finance y FRED, desde 2018), 5 variables sin mirar el futuro, regresión Ridge, validación walk-forward con 34 reentrenamientos y 668 días de prueba, rango del 90 % con los errores reales fuera de muestra. API FastAPI en Render y agente con un modelo de lenguaje (hoy Groq; el proveedor se cambia por configuración) |
 | 5–8 | **3. Resultado final y próximos pasos** | Clic en "Ver proyección", las tres respuestas, el backtest día a día y la cobertura por volatilidad; una pregunta al agente | Todavía no le ganamos a un modelo ingenuo; el rango del 90 % acierta 87–88 %, y en volatilidad alta baja a 83–84 %. El producto vale por medir el riesgo con honestidad, no por prometer señal |
 | 8–10 | **4. Lecciones aprendidas** | `docs/02_revision_notebook.md` | Ver la lista de abajo |
 
@@ -50,6 +50,7 @@ el recorrido se puede hacer sobre el sitio, el notebook y los diagramas.
 | ¿Por qué Ridge y no algo más complejo? | Random Forest no fue mejor; con datos tan ruidosos lo simple es más estable |
 | ¿El agente puede inventar cifras? | Está instruido para usar solo las herramientas, que leen el mismo paquete del modelo que usa el sitio |
 | ¿Dónde está la clave de Groq? | Solo en Render, como variable de entorno; nunca en GitHub ni en el HTML |
+| ¿Dependen de Groq? | No. El agente habla con cualquier API compatible con OpenAI: OpenRouter o un modelo local se configuran con `AGENTE_URL`, `AGENTE_MODELO` y `AGENTE_API_KEY` |
 
 ## Evidencias para subir (carpeta "Proyectos Finales / Solución a los proyectos")
 
