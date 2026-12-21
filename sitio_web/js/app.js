@@ -168,12 +168,23 @@
     const mejorIngenuo = Math.min(r.mae_cero, r.mae_media);
     $("#r1").textContent = A.senal_validada ? T("Sí", "Yes") : T("Todavía no", "Not yet");
     $("#r1").className = "respuesta" + (A.senal_validada ? "" : " no");
-    // Señal validada = le gana con significancia a "pronosticar 0" y a la media histórica a la vez.
-    const veredictoIngenuo = A.senal_validada
-      ? T(`Le gana con significancia a ambos (p = ${num(r.p_valor_vs_cero)} frente a 0 %; p = ${num(r.p_valor_vs_media)} frente al promedio).`,
-          `It beats both with significance (p = ${num(r.p_valor_vs_cero)} vs. 0%; p = ${num(r.p_valor_vs_media)} vs. the mean).`)
-      : T(`La diferencia no es significativa frente a ambos (p = ${num(r.p_valor_vs_cero)} frente a 0 %; p = ${num(r.p_valor_vs_media)} frente al promedio).`,
-          `The difference isn't significant against both (p = ${num(r.p_valor_vs_cero)} vs. 0%; p = ${num(r.p_valor_vs_media)} vs. the mean).`);
+    // Cada referencia se juzga con su propio p-valor: se puede ganarle a una y no a la otra
+    // (p. ej. a "pronosticar 0" por la tendencia del periodo, pero no a la media histórica).
+    const significativo = (p) => typeof p === "number" && p < 0.05;
+    const pCero = `p = ${num(r.p_valor_vs_cero)}`, pMedia = `p = ${num(r.p_valor_vs_media)}`;
+    const vsCero = significativo(r.p_valor_vs_cero), vsMedia = significativo(r.p_valor_vs_media);
+    const veredictoIngenuo =
+      vsCero && vsMedia
+        ? T(`La mejora es significativa frente a ambos (${pCero} frente a 0 %; ${pMedia} frente al promedio).`,
+            `The improvement is significant against both (${pCero} vs. 0%; ${pMedia} vs. the mean).`)
+      : vsCero
+        ? T(`La mejora es significativa frente a 0 % (${pCero}), pero no frente al promedio (${pMedia}).`,
+            `The improvement is significant against 0% (${pCero}), but not against the mean (${pMedia}).`)
+      : vsMedia
+        ? T(`La mejora es significativa frente al promedio (${pMedia}), pero no frente a 0 % (${pCero}).`,
+            `The improvement is significant against the mean (${pMedia}), but not against 0% (${pCero}).`)
+        : T(`La diferencia no es significativa ni frente a 0 % (${pCero}) ni frente al promedio (${pMedia}).`,
+            `The difference isn't significant against 0% (${pCero}) or against the mean (${pMedia}).`);
     $("#r1-texto").textContent = T(
       `Error promedio del modelo: ${pct(r.mae_modelo, 2)}. Pronosticar 0 %: ${pct(r.mae_cero, 2)}; pronosticar el promedio: ${pct(r.mae_media, 2)}. ${veredictoIngenuo}`,
       `Model's average error: ${pct(r.mae_modelo, 2)}. Forecasting 0%: ${pct(r.mae_cero, 2)}; forecasting the historical mean: ${pct(r.mae_media, 2)}. ${veredictoIngenuo}`);

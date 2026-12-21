@@ -317,9 +317,14 @@ def url_proveedor() -> str:
 
 
 def clave_proveedor() -> str | None:
-    """AGENTE_API_KEY sirve para cualquier proveedor; GROQ_API_KEY se mantiene por compatibilidad.
+    """AGENTE_API_KEY sirve para cualquier proveedor. GROQ_API_KEY se mantiene por compatibilidad,
+    pero solo se usa si el destino es Groq: así un AGENTE_URL nuevo sin su propia clave no le
+    entrega la clave de Groq a otro proveedor (el agente responde 503 "no configurado").
     Un servidor local (Ollama, LM Studio) no valida la clave, pero el cliente exige un texto."""
-    return os.getenv("AGENTE_API_KEY") or os.getenv("GROQ_API_KEY")
+    clave = os.getenv("AGENTE_API_KEY")
+    if clave:
+        return clave
+    return os.getenv("GROQ_API_KEY") if url_proveedor() == URL_GROQ else None
 
 
 def parametros_extra() -> dict:

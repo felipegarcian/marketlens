@@ -220,3 +220,16 @@ def test_agente_acepta_clave_generica(cliente, monkeypatch):
     assert _preguntar(cliente, "¿Proyección de Ecopetrol?").status_code == 200
     assert recibida == ["clave-generica"]
     assert falso.llamadas[0]["max_tokens"] == 800
+
+
+def test_clave_de_groq_no_viaja_a_otro_proveedor(cliente, monkeypatch):
+    """Con AGENTE_URL de otro proveedor y solo GROQ_API_KEY, no se usa la clave de Groq."""
+    import app as modulo_app
+    _limpiar_proveedor(monkeypatch)
+    monkeypatch.setenv("GROQ_API_KEY", "clave-groq")
+    monkeypatch.setenv("AGENTE_URL", "https://openrouter.ai/api/v1")
+    assert modulo_app.clave_proveedor() is None
+    recibida = []
+    monkeypatch.setattr(modulo_app, "crear_cliente", lambda clave: recibida.append(clave))
+    assert _preguntar(cliente, "hola").status_code == 503
+    assert recibida == []

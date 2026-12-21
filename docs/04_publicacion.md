@@ -155,12 +155,15 @@ proveedor es solo configuración:
 | Proveedor | `AGENTE_URL` | Clave | `AGENTE_MODELO` (ejemplo) |
 |---|---|---|---|
 | Groq (por defecto) | *(sin definir)* `https://api.groq.com/openai/v1` | `GROQ_API_KEY` o `AGENTE_API_KEY` | `openai/gpt-oss-120b` |
-| OpenRouter | `https://openrouter.ai/api/v1` | `AGENTE_API_KEY` (clave de openrouter.ai) | `openai/gpt-oss-120b` u otro con herramientas |
+| OpenRouter | `https://openrouter.ai/api/v1` | `AGENTE_API_KEY` (clave de openrouter.ai; obligatoria) | `openai/gpt-oss-120b` u otro con herramientas |
 | Ollama (local) | `http://localhost:11434/v1` | `AGENTE_API_KEY=local` (no se valida) | `gpt-oss:20b`, `qwen2.5:7b` |
 | LM Studio (local) | `http://localhost:1234/v1` | `AGENTE_API_KEY=local` | el nombre que muestre LM Studio |
 
 A tener en cuenta:
 
+* **La clave de Groq no viaja a otros proveedores.** `GROQ_API_KEY` solo se usa cuando `AGENTE_URL`
+  apunta a Groq. Con otra dirección hay que definir `AGENTE_API_KEY`; si falta, el agente responde
+  503 ("no configurado") en lugar de enviar la clave de Groq a un tercero.
 * **Modelo con herramientas.** Sin *tool calling* el agente no puede consultar el modelo de MarketLens.
   Los modelos pequeños (7-8B) usan peor las herramientas y escriben peor en español: pruébelos con
   las preguntas típicas antes de publicarlos.
