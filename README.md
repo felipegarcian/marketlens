@@ -124,7 +124,7 @@ tests/              data, leakage, validation and API tests
 
 - **Luis Felipe García** · [LinkedIn](https://www.linkedin.com/in/luis-felipe-garcia-naranjo/) · [GitHub](https://github.com/felipegarcian)
 - **María del Carmen Torres Jaramillo**
-- **Valeria Henao**
+- **Valeria Vélez Henao** · [LinkedIn](https://www.linkedin.com/in/valeria-v%C3%A9lez-henao-68293929b) · [GitHub](https://github.com/Valeriahenao9211)
 
 Final project for the Artificial Intelligence course at Estud-IA (group C2-IA-LM18-G4).
 
