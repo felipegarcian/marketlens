@@ -125,10 +125,14 @@ def resumen_backtest(paquete: dict) -> dict:
     return {
         "mae": round(m["mae"], 5),
         "r2_vs_pronosticar_cero": round(m["r2_oos"], 4),
+        "r2_vs_media_historica": round(m["r2_vs_media"], 4) if "r2_vs_media" in m else None,
         "p_valor_vs_cero": round(m["dm_p"], 3),
         "p_valor_vs_media": round(m["dm_p_media"], 3),
         "acierto_direccion": round(m["acierto_direccion"], 4),
         "cobertura": {k.removeprefix("cobertura_"): round(v, 4) for k, v in m.items() if k.startswith("cobertura_")},
+        # Veredicto por nivel: "calibrado" solo si la cobertura queda a ±5 puntos del nivel.
+        # Cubrir de más ("demasiado ancho") también es descalibración.
+        "calibracion": {k.removeprefix("calibracion_"): v for k, v in m.items() if k.startswith("calibracion_")},
         "senal_validada": paquete["senal_validada"],
     }
 
@@ -263,7 +267,10 @@ def consultar_desempeno(activo: str) -> dict:
         "variables": an.get("importancia", []), "resumen": an["resumen"],
         "por_volatilidad": an["por_volatilidad"], "por_periodo": an["por_periodo"],
         "peores_fallos": an["peores_fallos"], "senal_validada": p["senal_validada"],
-        "nota": "Retornos y errores en fracción (0.05 = 5 %). p-valor < 0.05 = mejora significativa.",
+        "nota": ("Retornos y errores en fracción (0.05 = 5 %). p-valor < 0.05 = mejora significativa. "
+                 "resumen.calibracion: el rango está calibrado solo si su cobertura queda a ± "
+                 "tolerancia_cobertura del nivel; cubrir de más significa un rango demasiado ancho, "
+                 "no un acierto."),
     }
 
 

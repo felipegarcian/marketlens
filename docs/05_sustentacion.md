@@ -18,13 +18,16 @@ el recorrido se puede hacer sobre el sitio, el notebook y los diagramas.
 
 1. **Revisar los datos antes que el modelo.** `yfinance` ordena las columnas alfabéticamente y el
    notebook original las renombraba por posición: "WTI" era en realidad Bancolombia. Todas las
-   conclusiones iniciales estaban cruzadas.
+   conclusiones iniciales estaban cruzadas. Ahora el código revisa que cada precio tenga valores
+   plausibles y se detiene si encuentra columnas cruzadas.
 2. **La validación puede mentir.** Sin purgar los 4 días cuyo resultado aún no se conocía, el
-   backtest usaba información del futuro.
-3. **Siempre comparar con un modelo ingenuo.** Pronosticar 0 % o el promedio es la vara de medir;
-   un R² negativo ya avisaba que no le ganábamos.
+   backtest usaba información del futuro. Una prueba automática lo vigila.
+3. **Siempre comparar con un modelo ingenuo.** Pronosticar 0 % o el promedio histórico es la vara de
+   medir; un R² negativo ya avisaba que no le ganábamos. En Bancolombia el modelo le gana a "0 %"
+   pero no al promedio: le ganarle a una sola referencia no basta.
 4. **Un intervalo se juzga por su calibración.** El 90 % no es "más preciso" que el 65 %: es más ancho,
-   pero cumple mejor lo que promete.
+   pero cumple mejor lo que promete. Cubrir de más también es fallar: 76 % para un rango del 65 % es
+   un rango demasiado ancho.
 5. **Un agente necesita datos y límites.** Responde con herramientas que leen el modelo; su clave y
    sus instrucciones viven en Render, no en el repositorio, y no da recomendaciones de inversión.
 
@@ -41,6 +44,8 @@ el recorrido se puede hacer sobre el sitio, el notebook y los diagramas.
 | Pregunta | Respuesta corta |
 |---|---|
 | ¿Por qué publicar un modelo que no le gana al ingenuo? | Porque el valor está en el rango y en su historial: decimos cuánto puede fallar y cuándo falla más. El valor central se muestra solo como referencia |
+| ¿Cómo saben que no hay fuga de información? | Entre entrenamiento y prueba se dejan fuera los 4 días cuyo resultado aún no se conocía, y una prueba automática revisa qué filas recibe el modelo al entrenar |
+| ¿Por qué no usan el R² normal? | Compara contra el promedio del periodo de prueba, que nadie conocía al pronosticar. Usamos el R² frente al promedio histórico y frente a 0 % |
 | ¿Qué es walk-forward? | Simular el uso real: entrenar con el pasado, pronosticar los siguientes 20 días, avanzar y repetir, sin mirar nunca el futuro |
 | ¿Por qué Ridge y no algo más complejo? | Random Forest no fue mejor; con datos tan ruidosos lo simple es más estable |
 | ¿El agente puede inventar cifras? | Está instruido para usar solo las herramientas, que leen el mismo paquete del modelo que usa el sitio |

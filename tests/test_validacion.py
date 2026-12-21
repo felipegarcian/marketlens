@@ -57,3 +57,42 @@ def test_veredicto_cobertura():
     assert metricas.veredicto_cobertura(0.76, 0.65) == "demasiado ancho"
     assert metricas.veredicto_cobertura(0.66, 0.65) == "calibrado"
     assert metricas.veredicto_cobertura(0.55, 0.65) == "demasiado angosto"
+
+
+@pytest.mark.parametrize("horizonte", [1, 5])
+def test_walk_forward_no_entrena_con_objetivos_futuros(horizonte):
+    """Revisa lo que realmente recibe ``fit``: ninguna fila cuyo objetivo se conozca
+    después del inicio del bloque de prueba (fila j con j + h > i)."""
+    X, y = _datos(600)
+    posicion = {fecha: k for k, fecha in enumerate(X.index)}
+    llamadas = []
+
+    class Espia(modelos.PredictorConstante):
+        def fit(self, X_, y_):
+            llamadas.append({"train": [posicion[f] for f in X_.index]})
+            return super().fit(X_, y_)
+
+        def predict(self, X_):
+            if "test" not in llamadas[-1]:
+                llamadas[-1]["test"] = posicion[X_.index[0]]
+            return super().predict(X_)
+
+    validacion.walk_forward(X, y, lambda: Espia("media"), horizonte=horizonte, niveles=(0.9,))
+    assert llamadas
+    for llamada in llamadas:
+        assert max(llamada["train"]) + horizonte <= llamada["test"]
+
+
+def test_r2_relativo_frente_a_la_media():
+    real = np.array([1.0, -1.0, 2.0, -2.0])
+    media = np.full(4, 0.5)
+    assert metricas.r2_relativo(real, media, media) == pytest.approx(0.0)
+    assert metricas.r2_relativo(real, real, media) == pytest.approx(1.0)
+    assert metricas.r2_relativo(real, -real, media) < 0
+
+
+def test_evaluar_incluye_veredicto_de_cobertura():
+    X, y = _datos(1500)
+    m = metricas.evaluar(validacion.walk_forward(X, y, lambda: modelos.crear("ridge")))
+    for nivel in ("65", "90"):
+        assert m[f"calibracion_{nivel}"] == metricas.veredicto_cobertura(m[f"cobertura_{nivel}"], int(nivel) / 100)

@@ -8,10 +8,10 @@ Cada hallazgo indica cómo lo resuelve el proyecto.
 
 | # | Hallazgo | Gravedad | Dónde se corrige |
 |---|----------|----------|------------------|
-| 1 | Columnas de Yahoo renombradas por posición: los activos quedaron cruzados | **Crítica** | `datos.renombrar_yahoo` |
+| 1 | Columnas de Yahoo renombradas por posición: los activos quedaron cruzados | **Crítica** | `datos.renombrar_yahoo`, `datos.validar_columnas` |
 | 2 | Fuga de información en el Walk-Forward (faltaba purgar las últimas filas) | Alta | `validacion.particiones` |
-| 3 | La cobertura del intervalo se aprobaba aunque estuviera descalibrada | Media | `metricas.veredicto_cobertura` |
-| 4 | No había modelos de referencia ingenuos ni prueba de significancia | Alta | `modelos.REFERENCIAS`, `metricas.diebold_mariano` |
+| 3 | La cobertura del intervalo se aprobaba aunque estuviera descalibrada | Media | `metricas.veredicto_cobertura` (`calibracion_XX`) |
+| 4 | No había modelos de referencia ingenuos ni prueba de significancia | Alta | `modelos.REFERENCIAS`, `metricas.r2_relativo`, `metricas.diebold_mariano` |
 | 5 | Calendario unión + `ffill` crea días sin negociación con retorno 0 | Media | `features.construir_dataset` |
 | 6 | Datos de FRED usados el mismo día en que se publican al día siguiente | Baja | `config.REZAGO_FRED` |
 | 7 | WTI negativo (20-abr-2020) produce retornos absurdos | Media | `datos.limpiar` |
@@ -55,7 +55,10 @@ abril de 2020) y "Bancolombia_CIB" vale ~3.756 en promedio (la TRM).
 Además, el texto "0,24 … generalmente inversa" se contradecía con el signo positivo.
 
 **Corrección:** se selecciona y renombra por ticker (`precios[list(TICKERS)].rename(columns=TICKERS)`)
-y una prueba automática lo vigila (`tests/test_datos_features.py`).
+y una prueba automática lo vigila (`tests/test_datos_features.py`). Como el notebook original guarda
+el mismo `dataset_financiero_unificado.csv`, `datos.cargar` y `datos.descargar` además validan que la
+mediana de cada precio sea plausible (`config.RANGOS_PLAUSIBLES`): un CSV con las columnas cruzadas
+falla con un error explícito en lugar de leerse en silencio.
 
 ## 2. Fuga de información en el Walk-Forward
 
@@ -65,7 +68,8 @@ objetivos dependen de precios **posteriores** a `i`. Es una fuga pequeña (4 de 
 bloque) pero invalida la afirmación de "validación rigurosa".
 
 **Corrección:** se entrena con `[0, i - h + 1)`. `tests/test_validacion.py` comprueba para
-horizontes 1, 5 y 20 que toda fila de entrenamiento cumpla `j + h <= i`.
+horizontes 1, 5 y 20 que toda fila de entrenamiento cumpla `j + h <= i`, y además espía las filas
+que `walk_forward` le pasa realmente a `fit` (esa prueba falla si se vuelve a entrenar con `[0, i)`).
 
 ## 3. Interpretación de la cobertura
 
@@ -83,6 +87,10 @@ y suponiendo normalidad. El proyecto ofrece dos métodos:
 Con datos corregidos: `normal` da 71,6 % / 92,2 % y `empirico` 58,5 % / 86,1 % (mejor modelo,
 Ecopetrol). Ninguno está bien calibrado al 65 %; ver bitácora.
 
+El veredicto (`metricas.veredicto_cobertura`, tolerancia ±5 puntos) ahora viaja con los resultados:
+`calibracion_XX` en las métricas, `calibracion` en el análisis publicado y en la API, y el sitio lo usa
+para su texto en lugar de una frase fija ("Casi cumple").
+
 ## 4. Faltaban referencias ingenuas
 
 El notebook comparaba Ridge contra Random Forest, pero no contra "pronosticar 0" o "pronosticar la
@@ -91,6 +99,10 @@ esa vara de medir no se puede afirmar que exista oportunidad predictiva.
 
 **Corrección:** los modelos `cero` y `media` corren siempre, y se reporta el p-valor de
 Diebold-Mariano (con varianza Newey-West, porque los retornos a 5 días se solapan) contra ambos.
+También se reporta `r2_vs_media`: el R² fuera de muestra frente a la media **histórica** (la que se
+conocía al pronosticar), no frente a la media del periodo de prueba como el `r2` clásico. La señal
+solo se considera validada si el modelo le gana a ambas referencias, con significancia. Ejemplo:
+Ridge en Bancolombia le gana a "pronosticar 0" (R² +0,024) pero no a la media histórica (−0,001).
 
 ## 5. Calendario
 

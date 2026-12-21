@@ -25,6 +25,28 @@ def renombrar_yahoo(precios: pd.DataFrame) -> pd.DataFrame:
     return precios[list(config.TICKERS_YAHOO)].rename(columns=config.TICKERS_YAHOO)
 
 
+def validar_columnas(crudo: pd.DataFrame) -> pd.DataFrame:
+    """Comprueba que cada serie de precios tenga una mediana plausible para lo que dice ser.
+
+    El renombrado por ticker evita el cruce al descargar, pero un CSV viejo (el notebook
+    original guarda el mismo ``dataset_financiero_unificado.csv`` con las columnas cruzadas)
+    se leería sin error. Esta verificación falla en voz alta en ese caso.
+    """
+    fuera = {}
+    for columna, (minimo, maximo) in config.RANGOS_PLAUSIBLES.items():
+        if columna not in crudo:
+            continue
+        mediana = float(crudo[columna].median())
+        if not minimo <= mediana <= maximo:
+            fuera[columna] = round(mediana, 2)
+    if fuera:
+        raise ValueError(
+            f"Columnas con valores implausibles (mediana): {fuera}. Probablemente están cruzadas "
+            "(renombradas por posición). Regenere el archivo con datos.descargar()."
+        )
+    return crudo
+
+
 def descargar_yahoo(inicio: str, fin: str | None = None, reintentos: int = 3) -> pd.DataFrame:
     """Descarga los cierres ajustados. Reintenta, uno por uno, los tickers que lleguen vacíos
     (yfinance a veces falla de forma silenciosa, p. ej. 'database is locked')."""
@@ -69,6 +91,7 @@ def descargar(inicio: str = config.FECHA_INICIO, fin: str | None = None,
     crudo = yahoo.join(fred, how="outer").sort_index()
     crudo = crudo.loc[inicio:fin]
     crudo.index.name = "Date"
+    validar_columnas(crudo)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     crudo.to_csv(ruta)
     return crudo
@@ -80,7 +103,7 @@ def cargar(ruta: Path = config.DATOS_CRUDOS, descargar_si_falta: bool = True) ->
         if not descargar_si_falta:
             raise FileNotFoundError(f"No existe {ruta}. Ejecute la descarga primero.")
         return descargar(ruta=ruta)
-    return pd.read_csv(ruta, index_col=0, parse_dates=True)
+    return validar_columnas(pd.read_csv(ruta, index_col=0, parse_dates=True))
 
 
 def limpiar(crudo: pd.DataFrame, umbral_salto_fx: float = 0.08) -> pd.DataFrame:

@@ -41,13 +41,12 @@ def correr(activo: str = "ecopetrol", conjunto: str = "notebook", nombres_modelo
     resumen = pd.DataFrame(filas).set_index("modelo")
     if "media" in predicciones:
         # Segunda vara: la media histórica captura la tendencia (drift); un modelo con señal
-        # macro real debe ganarle también a ella, no solo a "cero".
-        error_media = (predicciones["media"]["real"] - predicciones["media"]["prediccion"]).to_numpy()
-        resumen["dm_p_media"] = [
-            float("nan") if nombre == "media" else metricas.diebold_mariano(
-                (res["real"] - res["prediccion"]).to_numpy(), error_media, horizonte)
-            for nombre, res in predicciones.items()
-        ]
+        # macro real debe ganarle también a ella, no solo a "cero". Es la comparación que el
+        # R2 negativo del notebook ya insinuaba y que nunca se hizo de forma explícita.
+        frente_media = {nombre: metricas.comparar_con_base(res, predicciones["media"], horizonte)
+                        for nombre, res in predicciones.items() if nombre != "media"}
+        resumen["r2_vs_media"] = [frente_media.get(n, {}).get("r2", 0.0) for n in resumen.index]
+        resumen["dm_p_media"] = [frente_media.get(n, {}).get("dm_p", float("nan")) for n in resumen.index]
     resumen.attrs.update(
         activo=activo, features=conjunto, horizonte=horizonte, inicio=inicio, paso=paso,
         intervalo=metodo_intervalo, ventana=ventana or "expansiva",
@@ -66,7 +65,7 @@ def imprimir(resumen: pd.DataFrame) -> None:
     for col in vista.columns:
         if col in ("mae", "rmse") or col.startswith(("cobertura_", "ancho_")) or col == "acierto_direccion":
             vista[col] = (vista[col] * 100).map(lambda v: f"{v:.2f}%" if pd.notna(v) else "-")
-        elif col in ("r2", "r2_oos", "ic_spearman", "dm_p", "dm_p_media"):
+        elif col in ("r2", "r2_oos", "r2_vs_media", "ic_spearman", "dm_p", "dm_p_media"):
             vista[col] = vista[col].map(lambda v: f"{v:.4f}" if pd.notna(v) else "-")
     with pd.option_context("display.width", 200, "display.max_columns", 30):
         print(vista)
@@ -80,6 +79,9 @@ def imprimir(resumen: pd.DataFrame) -> None:
               f"({'le gana' if fila['r2_oos'] > 0 else 'NO le gana'} a la referencia ingenua)")
         print(f"  p-valor Diebold-Mariano vs. cero: {fila['dm_p']:.3f} "
               f"({'mejora significativa' if fila['dm_p'] < 0.05 else 'mejora NO significativa'})")
+        if "r2_vs_media" in fila:
+            print(f"  R2 fuera de muestra vs. media histórica: {fila['r2_vs_media']:+.4f} "
+                  f"({'le gana' if fila['r2_vs_media'] > 0 else 'NO le gana'} a la referencia ingenua)")
         if "dm_p_media" in fila:
             print(f"  p-valor Diebold-Mariano vs. media: {fila['dm_p_media']:.3f} "
                   f"({'mejora significativa' if fila['dm_p_media'] < 0.05 else 'mejora NO significativa'})")
@@ -101,7 +103,10 @@ def guardar(resumen: pd.DataFrame, predicciones: dict, carpeta: Path = config.CA
         filas.insert(0, clave, a[clave])
     filas.insert(0, "corrida", corrida.name)
     bitacora = carpeta / "resultados.csv"
-    filas.to_csv(bitacora, mode="a", header=not bitacora.exists(), index=False)
+    if bitacora.exists():
+        # Se reescribe completa para que una métrica nueva no desalinee las columnas viejas.
+        filas = pd.concat([pd.read_csv(bitacora), filas], ignore_index=True)
+    filas.to_csv(bitacora, index=False)
 
     for nombre, res in predicciones.items():
         res.to_csv(corrida / f"predicciones_{nombre}.csv")

@@ -59,6 +59,13 @@ $env:GROQ_API_KEY = Read-Host "Clave de Groq"; $env:INSTRUCCIONES_RUTA = "secret
 | `GET /pronostico/{activo}` | Rango del 90 % (por defecto; `?nivel=0.65` también existe), rango en precio, valor central, backtest y aviso |
 | `GET /analisis/{activo}` | Análisis del error: serie del backtest, cobertura móvil, por volatilidad, por semestre, histograma, peores fallos, pesos |
 | `POST /predecir/{activo}` | Escenario "qué pasaría si" con variables propias |
+
+El bloque `backtest` de `/pronostico` y `/activos` incluye `r2_vs_pronosticar_cero`,
+`r2_vs_media_historica`, los p-valores frente a ambas referencias, la `cobertura` por nivel y su
+`calibracion` (`calibrado`, `demasiado ancho` o `demasiado angosto`, con tolerancia de ±5 puntos).
+El `resumen` de `/analisis` trae lo mismo para el nivel publicado (`r2_vs_media`, `calibracion`,
+`tolerancia_cobertura`). Los paquetes entrenados antes del 2026-12-20 no traen estos campos:
+reentrene con `python -m retorno5d.entrenar --todos`.
 | `POST /agente` | Chat. Recibe `{"mensajes": [{"rol": "usuario", "contenido": "..."}]}` (1–12 mensajes de hasta 500 caracteres) |
 
 ## 3. Publicar en Render con el Blueprint (recomendado)

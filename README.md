@@ -11,9 +11,11 @@ recomendación de inversión ni promete ganancias: mide qué tan confiable es el
 Preguntas que responde:
 
 1. ¿Se puede pronosticar el retorno a corto plazo mejor que un modelo ingenuo? **Todavía no**: el
-   error del modelo no es significativamente menor que pronosticar 0 % o el promedio (p ≥ 0,09).
+   error del modelo no es significativamente menor que pronosticar 0 % o el promedio histórico
+   (p ≥ 0,09). En Bancolombia le gana a "pronosticar 0", pero no al promedio histórico: esa ventaja
+   es la tendencia alcista del periodo, no señal.
 2. ¿Qué tan anchos son los márgenes de error? **Unos ±7–8 %** a 5 días; el rango del 90 % acierta
-   87–88 % de las veces.
+   87–88 % de las veces, dentro de la tolerancia de ±5 puntos (calibrado).
 3. ¿Cuándo deja de servir? **Con volatilidad alta** la cobertura cae a 83–84 %, y hubo ventanas de
    60 días con solo 63 % de aciertos.
 
@@ -48,11 +50,11 @@ Las versiones interactivas están en `docs/diagramas/*.html`.
 ```
 ├── src/retorno5d/            Paquete con el pipeline (importable desde notebooks)
 │   ├── config.py             Rutas, tickers, activos, conjuntos de variables
-│   ├── datos.py              1. Descarga (Yahoo + FRED), respaldo CSV y limpieza
+│   ├── datos.py              1. Descarga (Yahoo + FRED), respaldo CSV, limpieza y control de columnas cruzadas
 │   ├── features.py           2. Variable objetivo y variables predictoras
 │   ├── validacion.py         3. Walk-Forward sin fuga + intervalos (normal / empírico)
 │   ├── modelos.py            Catálogo: referencias (cero, media), réplicas del notebook, ajustados
-│   ├── metricas.py           4. MAE, RMSE, R², R² vs. cero, Diebold-Mariano, cobertura
+│   ├── metricas.py           4. MAE, RMSE, R² vs. cero y vs. media, Diebold-Mariano, cobertura y su veredicto
 │   ├── experimentos.py       CLI: compara modelos y escribe la bitácora
 │   ├── analisis.py           Análisis del error (régimen, periodo, histograma, fallos, pesos)
 │   └── entrenar.py           5. Modelo final -> api/modelos/*.joblib + datos del sitio
@@ -116,13 +118,16 @@ el resultado que uno estrecho que falla una de cada tres veces.
 
 ## Hallazgos principales del notebook original
 
-1. **Columnas cruzadas (crítico):** `yfinance` ordena las columnas alfabéticamente y el notebook las
-   renombró por posición. "WTI" era Bancolombia, "USD/COP" era el WTI y "Bancolombia" era el dólar.
-   Las conclusiones de correlación y las variables del modelo estaban mezcladas.
-2. **Fuga de información** en el Walk-Forward: faltaba purgar las 4 filas cuyo objetivo aún no se
-   conocía.
-3. **Cobertura mal interpretada:** 76 % para un intervalo del 65 % es un intervalo demasiado
-   ancho, no un "cumple".
-4. **Sin referencias ingenuas:** el R² negativo ya indicaba que no se le ganaba a la media.
+Un rango se considera **calibrado** si su cobertura queda a ±5 puntos del nivel prometido. Cubrir de
+más no es un acierto: significa un rango más ancho de lo necesario. El veredicto (`calibrado`,
+`demasiado ancho` o `demasiado angosto`) se calcula en `metricas.veredicto_cobertura` y llega a la
+bitácora, a la API, al agente y al texto del sitio.
+
+| # | Hallazgo | Cómo lo resuelve y lo vigila el proyecto |
+|---|---|---|
+| 1 | **Columnas cruzadas (crítico):** `yfinance` ordena las columnas alfabéticamente y el notebook las renombró por posición. "WTI" era Bancolombia, "USD/COP" era el WTI y "Bancolombia" era el dólar. Las conclusiones de correlación y las variables del modelo estaban mezcladas. | Se renombra por ticker (`datos.renombrar_yahoo`). Al cargar o descargar, `datos.validar_columnas` revisa que el valor típico de cada precio sea plausible: un CSV viejo con las columnas cruzadas (el notebook original guarda el mismo archivo) falla con un error claro. |
+| 2 | **Fuga de información** en el Walk-Forward: faltaba purgar las 4 filas cuyo objetivo aún no se conocía. | Se entrena con `[0, i − h + 1)` (`validacion.particiones`). Una prueba revisa las filas que el modelo recibe realmente al entrenar y falla si se vuelve a entrenar con `[0, i)`. |
+| 3 | **Cobertura mal interpretada:** 76 % para un intervalo del 65 % es un intervalo demasiado ancho, no un "cumple". | Veredicto con tolerancia de ±5 puntos (`calibracion_XX` en las métricas), publicado en la API y usado por el sitio en vez de una frase fija. |
+| 4 | **Sin referencias ingenuas:** el R² negativo ya indicaba que no se le ganaba a la media. | Los modelos `cero` y `media` corren siempre. Se reporta `r2_vs_media` (contra la media histórica, la que se conocía al pronosticar) y Diebold-Mariano contra ambos. La señal solo se valida si le gana a las dos con significancia. |
 
 Detalle y otros cinco hallazgos en [docs/02_revision_notebook.md](docs/02_revision_notebook.md).
