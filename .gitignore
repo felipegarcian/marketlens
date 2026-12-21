@@ -1,26 +1,28 @@
+# Python
 .venv/
 __pycache__/
 *.egg-info/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Datos descargados: se regeneran con datos.descargar()
+# Downloaded data: regenerate with datos.descargar()
 data/raw/
 
-# Corridas de experimentos (la bitácora resultados.csv sí se versiona)
+# Per-run experiment folders (the resultados.csv log is versioned)
 reportes/experimentos/*/
 
-# Los paquetes del modelo en api/modelos/ SÍ se versionan: Render los necesita.
+# Model packages in api/modelos/ ARE versioned: Render needs them.
 
-# Instrucciones completas del agente: se cargan en Render como Secret File (no van al repositorio).
+# Full agent prompt: uploaded to Render as a Secret File, never committed.
 secretos/
 
-# Trabajo local: diagramas en proceso, paquetes para compartir y configuración del editor
+# Local work: draft diagrams, share bundles, editor settings, team notes in Spanish
 .archify/
 dist/
 .claude/
+notas_locales/
 
-# Recibos locales de Archify (contienen rutas del equipo)
+# Local Archify receipts (contain machine paths)
 docs/diagramas/*.browser-check.json
 docs/diagramas/*.delivery.json
 docs/diagramas/*.finalize.json

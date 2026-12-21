@@ -3,7 +3,7 @@
 Local:   uvicorn app:app --reload        (desde la carpeta api/)
 Render:  Root Directory = api, Build = pip install -r requirements.txt,
          Start = uvicorn app:app --host 0.0.0.0 --port $PORT
-Variables de entorno: ver docs/04_publicacion.md
+Variables de entorno: ver docs/deployment.md
 """
 
 import json
@@ -214,7 +214,7 @@ def predecir(activo: str, entrada: Variables):
 
 # Proveedor del modelo de lenguaje: cualquiera con API compatible con OpenAI (chat completions con
 # herramientas). Por defecto Groq; para OpenRouter, Ollama, LM Studio o vLLM basta con cambiar
-# AGENTE_URL, AGENTE_MODELO y la clave (AGENTE_API_KEY). Ver docs/04_publicacion.md.
+# AGENTE_URL, AGENTE_MODELO y la clave (AGENTE_API_KEY). Ver docs/deployment.md.
 URL_GROQ = "https://api.groq.com/openai/v1"
 MODELO_AGENTE = os.getenv("AGENTE_MODELO", "openai/gpt-oss-120b")
 INSTRUCCIONES_BASE = ("Eres el asistente de MarketLens. Responde en español, en texto plano y en pocas "

@@ -1,38 +1,38 @@
-# Blueprint de Render para MarketLens: crea la API y el sitio en un solo paso.
-# Render > New > Blueprint > este repositorio. Guía completa: docs/04_publicacion.md
+# Render Blueprint for MarketLens: creates the API and the site in one step.
+# Render > New > Blueprint > this repository. Full guide: docs/deployment.md
 #
-# Los secretos NO van aquí:
-#   - GROQ_API_KEY: Render la pide al crear el Blueprint (sync: false).
-#   - instrucciones.txt del agente: se agrega a mano como Secret File en la API.
+# Secrets never go here:
+#   - GROQ_API_KEY: Render asks for it when the Blueprint is created (sync: false).
+#   - The agent's instrucciones.txt: added by hand as a Secret File on the API.
 #
-# El agente funciona con cualquier proveedor LLM compatible con OpenAI. Groq es el valor por
-# defecto; para otro (OpenRouter, servidor propio con Ollama/vLLM) agregue AGENTE_URL,
-# AGENTE_MODELO y AGENTE_API_KEY (sync: false). Ver docs/04_publicacion.md, sección 7.
+# The agent works with any OpenAI-compatible LLM provider. Groq is the default; for another one
+# (OpenRouter, your own Ollama/vLLM server) add AGENTE_URL, AGENTE_MODELO and AGENTE_API_KEY
+# (sync: false). See docs/deployment.md, section 5.
 services:
-  # API FastAPI: pronóstico, análisis del error y agente
+  # FastAPI: forecast, error analysis and agent
   - type: web
     name: api-marketlens
     runtime: python
     plan: free
-    region: virginia            # la más cercana a Colombia; no se puede cambiar después
+    region: virginia            # closest to Colombia; cannot be changed later
     rootDir: api
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /
     envVars:
-      - key: PYTHON_VERSION     # los modelos se entrenaron con 3.12 y scikit-learn 1.6.1
+      - key: PYTHON_VERSION     # models were trained with 3.12 and scikit-learn 1.6.1
         value: 3.12.10
-      - key: GROQ_API_KEY       # Render la pide en el panel; nunca se escribe en el repositorio
+      - key: GROQ_API_KEY       # Render asks for it in the dashboard; never written to the repo
         sync: false
-      - key: ORIGENES           # CORS: solo el sitio publicado puede llamar a la API
+      - key: ORIGENES           # CORS: only the published site may call the API
         value: https://marketlens-6xix.onrender.com
-      - key: DOCS_ACTIVAS       # oculta /docs en producción
+      - key: DOCS_ACTIVAS       # hides /docs in production
         value: "false"
 
-  # Sitio estático: landing, agente y privacidad
+  # Static site: landing, agent and privacy
   - type: web
     name: marketlens
     runtime: static
     rootDir: sitio_web
-    buildCommand: echo "Sitio estatico sin compilacion"
+    buildCommand: echo "Static site, no build step"
     staticPublishPath: .
