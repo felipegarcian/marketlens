@@ -19,3 +19,9 @@ secretos/
 .archify/
 dist/
 .claude/
+
+# Recibos locales de Archify (contienen rutas del equipo)
+docs/diagramas/*.browser-check.json
+docs/diagramas/*.delivery.json
+docs/diagramas/*.finalize.json
+docs/diagramas/*.finalize-summary.json

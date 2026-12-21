@@ -1,11 +1,11 @@
 // Idioma de MarketLens (español / inglés) en una sola página.
 // El HTML trae el español; cada elemento traducible lleva su versión en data-en
-// (y data-en-alt, data-en-aria-label, data-en-placeholder, data-en-title para atributos).
+// (y data-en-alt, data-en-aria-label, data-en-placeholder, data-en-title, data-en-src para atributos).
 // Orden de preferencia: ?lang=en|es, la última elección guardada y, si no hay, español.
 (function () {
   "use strict";
   const CLAVE = "marketlens-idioma";
-  const ATRIBUTOS = ["alt", "aria-label", "placeholder", "title"];
+  const ATRIBUTOS = ["alt", "aria-label", "placeholder", "title", "src"];
   const MESES = {
     es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
     en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],

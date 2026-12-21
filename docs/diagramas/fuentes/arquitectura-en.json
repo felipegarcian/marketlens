@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "MarketLens architecture",
+    "locale": "en",
+    "output": "docs/diagramas/arquitectura-en.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "yahoo",
+      "type": "external",
+      "label": "Yahoo Finance",
+      "sublabel": "EC, CIB, WTI, USD/COP, S&P 500"
+    },
+    {
+      "id": "fred",
+      "type": "external",
+      "label": "FRED",
+      "sublabel": "DGS10 and T10Y2Y rates"
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "retorno5d pipeline",
+      "sublabel": "src/retorno5d · Python",
+      "tag": "walk-forward",
+      "explanation": "Downloads and cleans the data, builds the five features, validates with walk-forward (34 retrains, 668 test days), trains the final Ridge regression and computes the error analysis."
+    },
+    {
+      "id": "crudos",
+      "type": "database",
+      "label": "data/raw",
+      "sublabel": "CSV backup"
+    },
+    {
+      "id": "paquetes",
+      "type": "database",
+      "label": ".joblib packages",
+      "sublabel": "model, 90% range, analysis"
+    },
+    {
+      "id": "copia",
+      "type": "database",
+      "label": "marketlens.js",
+      "sublabel": "static snapshot of the analysis"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI API",
+      "sublabel": "app.py · /pronostico /agente",
+      "tag": "per-IP limits"
+    },
+    {
+      "id": "secreto",
+      "type": "security",
+      "label": "Secret File",
+      "sublabel": "agent instructions"
+    },
+    {
+      "id": "groq",
+      "type": "cloud",
+      "label": "Groq",
+      "sublabel": "LLM gpt-oss-120b"
+    },
+    {
+      "id": "sitio",
+      "type": "frontend",
+      "label": "MarketLens site",
+      "sublabel": "landing, agent, privacy"
+    },
+    {
+      "id": "usuario",
+      "type": "external",
+      "label": "Investor",
+      "sublabel": "browser"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Local training",
+      "wraps": [
+        "pipeline",
+        "crudos"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Render (web service)",
+      "wraps": [
+        "api",
+        "secreto"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "descarga-yahoo",
+      "from": "yahoo",
+      "to": "pipeline",
+      "label": "daily prices"
+    },
+    {
+      "id": "descarga-fred",
+      "from": "fred",
+      "to": "pipeline",
+      "label": "rates CSV"
+    },
+    {
+      "id": "respaldo",
+      "from": "pipeline",
+      "to": "crudos",
+      "label": "saves CSV"
+    },
+    {
+      "id": "empaqueta",
+      "from": "pipeline",
+      "to": "paquetes",
+      "label": "joblib",
+      "variant": "emphasis"
+    },
+    {
+      "id": "exporta",
+      "from": "pipeline",
+      "to": "copia",
+      "label": "exports analysis"
+    },
+    {
+      "id": "carga",
+      "from": "paquetes",
+      "to": "api",
+      "label": "loads at startup",
+      "variant": "emphasis"
+    },
+    {
+      "id": "instrucciones",
+      "from": "secreto",
+      "to": "api",
+      "label": "instructions",
+      "variant": "security"
+    },
+    {
+      "id": "chat",
+      "from": "api",
+      "to": "groq",
+      "label": "chat + tools"
+    },
+    {
+      "id": "visita",
+      "from": "usuario",
+      "to": "sitio",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "consulta",
+      "from": "sitio",
+      "to": "api",
+      "label": "GET /pronostico · POST /agente",
+      "variant": "emphasis"
+    },
+    {
+      "id": "respaldo-estatico",
+      "from": "copia",
+      "to": "sitio",
+      "label": "charts and fallback",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Training",
+      "items": [
+        "Runs locally with python -m retorno5d.entrenar --todos --descargar",
+        "Produces one package per asset plus the static snapshot for the site"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Publishing",
+      "items": [
+        "The API runs on Render and loads the .joblib files at startup",
+        "The site uses the API and falls back to the static snapshot if it doesn't respond"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Agent security",
+      "items": [
+        "GROQ_API_KEY and the instructions live only on Render",
+        "Per-IP and global limits; AGENTE_ACTIVO turns it off without redeploying"
+      ]
+    }
+  ]
+}

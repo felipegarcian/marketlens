@@ -328,8 +328,9 @@ details.tabla th { color: var(--gris); font-weight: 500; }
 .equipo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 1.5rem; }
 .persona { display: flex; gap: .9rem; align-items: center; background: var(--superficie); border: 1px solid var(--linea); border-radius: 1rem; padding: 1.1rem 1.2rem; }
 .perfiles { display: flex; gap: .4rem; margin-top: .35rem; flex-wrap: wrap; }
-.perfiles a { font-size: .78rem; font-weight: 600; text-decoration: none; color: var(--lente-osc); border: 1px solid var(--linea); border-radius: 2rem; padding: .15rem .6rem; }
-.perfiles a:hover { border-color: var(--lente-osc); background: #eef8f5; }
+.perfiles a { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: .4rem; color: var(--gris); }
+.perfiles a:hover { color: var(--tinta); background: var(--suave); }
+.perfiles svg { width: 1.05rem; height: 1.05rem; }
 .persona .inicial { flex: none; width: 2.8rem; height: 2.8rem; border-radius: 50%; display: grid; place-items: center; background: #e8f5f2; color: var(--lente-osc); font: 700 1rem var(--titulos); }
 
 footer { margin-top: 4.5rem; padding: 2.5rem 0 5.5rem; background: var(--fondo); color: var(--gris-osc); font-size: .9rem; }

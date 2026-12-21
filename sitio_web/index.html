@@ -12,7 +12,7 @@
 <meta property="og:title" content="MarketLens · Every stock forecast is wrong. MarketLens shows you by how much.">
 <meta property="og:description" content="5-day return forecasts for Ecopetrol and Bancolombia with a 90% range, tested on 668 out-of-sample days, plus an AI agent that explains the model. Open source.">
 <meta property="og:url" content="https://marketlens-6xix.onrender.com/">
-<link rel="stylesheet" href="estilos.css?v=16">
+<link rel="stylesheet" href="estilos.css?v=17">
 </head>
 <body>
 <a class="saltar" href="#proyeccion" data-en="Skip to the forecast">Saltar a la proyección</a>
@@ -218,8 +218,8 @@
       <div><dt data-en="Train/test gap">Separación entrenamiento/prueba</dt><dd data-en="4 days">4 días</dd></div>
     </dl>
     <figure class="diagrama grande">
-      <img src="img/walk-forward.svg" width="1004" height="652" loading="lazy" alt="Validación walk-forward: la historia diaria alimenta una ventana de entrenamiento que empieza en el 70 % y crece; se purgan 4 días, se entrena Ridge, se pronostican 20 días nunca vistos y se guardan los errores reales; ese bloque se suma a la ventana y se repite 34 veces; con los 668 días de errores se calculan las métricas frente a los modelos ingenuos y el rango del 90 %." data-en-alt="Walk-forward validation: daily history feeds a training window that starts at 70% and grows; 4 days are purged, Ridge is trained, 20 unseen days are forecast and the real errors are stored; that block joins the window and the loop repeats 34 times; the 668 days of errors yield the metrics against the naive baselines and the 90% range.">
-      <figcaption data-en="One walk-forward round: train on the past, skip 4 days, forecast 20 unseen days, log the error and add that block. Repeated 34 times; those errors calibrate the 90% range. (Diagram labels in Spanish.)">Una vuelta del walk-forward: entrenar con el pasado, saltar 4 días, pronosticar 20 días nunca vistos, anotar el error y sumar ese bloque. Se repitió 34 veces; con esos errores se calibra el rango del 90 %.</figcaption>
+      <img src="img/walk-forward.svg" data-en-src="img/walk-forward-en.svg" width="1004" height="652" loading="lazy" alt="Validación walk-forward: la historia diaria alimenta una ventana de entrenamiento que empieza en el 70 % y crece; se purgan 4 días, se entrena Ridge, se pronostican 20 días nunca vistos y se guardan los errores reales; ese bloque se suma a la ventana y se repite 34 veces; con los 668 días de errores se calculan las métricas frente a los modelos ingenuos y el rango del 90 %." data-en-alt="Walk-forward validation: daily history feeds a training window that starts at 70% and grows; 4 days are purged, Ridge is trained, 20 unseen days are forecast and the real errors are stored; that block joins the window and the loop repeats 34 times; the 668 days of errors yield the metrics against the naive baselines and the 90% range.">
+      <figcaption data-en="One walk-forward round: train on the past, skip 4 days, forecast 20 unseen days, log the error and add that block. Repeated 34 times; those errors calibrate the 90% range.">Una vuelta del walk-forward: entrenar con el pasado, saltar 4 días, pronosticar 20 días nunca vistos, anotar el error y sumar ese bloque. Se repitió 34 veces; con esos errores se calibra el rango del 90 %.</figcaption>
     </figure>
     <div class="figura" id="fig-walk">
       <h3 data-en="The rounds on the calendar">Las vueltas en el calendario</h3>
@@ -249,22 +249,22 @@
   <div class="contenedor">
     <span class="sobretitulo" data-en="How it's built">Cómo está construido</span>
     <h2 data-en="From public data to this page">De los datos públicos a esta página</h2>
-    <p class="intro" data-en="Three views of the same system: the parts, the path data takes through the machine learning pipeline, and how the agent queries the model before it answers. (Diagram labels in Spanish.)">Tres vistas del mismo sistema: las piezas, el camino de los datos dentro del pipeline de aprendizaje automático y cómo el agente consulta el modelo antes de responder.</p>
+    <p class="intro" data-en="Three views of the same system: the parts, the path data takes through the machine learning pipeline, and how the agent queries the model before it answers.">Tres vistas del mismo sistema: las piezas, el camino de los datos dentro del pipeline de aprendizaje automático y cómo el agente consulta el modelo antes de responder.</p>
     <div class="diagramas" role="tablist" aria-label="Diagramas" data-en-aria-label="Diagrams">
       <button type="button" role="tab" aria-selected="true" aria-controls="dg-arquitectura" id="tab-arquitectura" data-en="Architecture">Arquitectura</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="dg-pipeline" id="tab-pipeline" data-en="ML pipeline">Pipeline de ML</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="dg-agente" id="tab-agente" data-en="Agent">Agente</button>
     </div>
     <figure class="diagrama" role="tabpanel" id="dg-arquitectura" aria-labelledby="tab-arquitectura">
-      <img src="img/arquitectura.svg" loading="lazy" alt="Arquitectura: Yahoo Finance y FRED alimentan el pipeline retorno5d, que produce los paquetes .joblib y la copia estática; la API FastAPI en Render carga los paquetes, lee las instrucciones del Secret File y conversa con Groq; el sitio consulta la API." data-en-alt="Architecture: Yahoo Finance and FRED feed the retorno5d pipeline, which produces the .joblib packages and the static snapshot; the FastAPI API on Render loads the packages, reads its instructions from the Secret File and talks to Groq; the site queries the API.">
+      <img src="img/arquitectura.svg" data-en-src="img/arquitectura-en.svg" loading="lazy" alt="Arquitectura: Yahoo Finance y FRED alimentan el pipeline retorno5d, que produce los paquetes .joblib y la copia estática; la API FastAPI en Render carga los paquetes, lee las instrucciones del Secret File y conversa con Groq; el sitio consulta la API." data-en-alt="Architecture: Yahoo Finance and FRED feed the retorno5d pipeline, which produces the .joblib packages and the static snapshot; the FastAPI API on Render loads the packages, reads its instructions from the Secret File and talks to Groq; the site queries the API.">
       <figcaption data-en="Training runs locally; the API and the agent live on Render; the site uses the API and falls back to its static snapshot if it doesn't respond.">El entrenamiento corre en local; la API y el agente viven en Render; el sitio usa la API y, si no responde, su copia estática.</figcaption>
     </figure>
     <figure class="diagrama" role="tabpanel" id="dg-pipeline" aria-labelledby="tab-pipeline" hidden>
-      <img src="img/pipeline.svg" loading="lazy" alt="Pipeline: fuentes, limpieza, variables, validación walk-forward, métricas, modelo final, análisis del error y publicación en el paquete .joblib y marketlens.js." data-en-alt="Pipeline: sources, cleaning, features, walk-forward validation, metrics, final model, error analysis and publishing to the .joblib package and marketlens.js.">
+      <img src="img/pipeline.svg" data-en-src="img/pipeline-en.svg" loading="lazy" alt="Pipeline: fuentes, limpieza, variables, validación walk-forward, métricas, modelo final, análisis del error y publicación en el paquete .joblib y marketlens.js." data-en-alt="Pipeline: sources, cleaning, features, walk-forward validation, metrics, final model, error analysis and publishing to the .joblib package and marketlens.js.">
       <figcaption data-en="The 90% range comes from the errors the model made out of sample during walk-forward.">El rango del 90 % sale de los errores que el modelo cometió fuera de muestra durante el walk-forward.</figcaption>
     </figure>
     <figure class="diagrama" role="tabpanel" id="dg-agente" aria-labelledby="tab-agente" hidden>
-      <img src="img/agente.svg" loading="lazy" alt="Secuencia del agente: el usuario pregunta, la API envía los mensajes a Groq, Groq pide una herramienta, la API lee el paquete del modelo y devuelve el resultado, y Groq redacta la respuesta." data-en-alt="Agent sequence: the user asks, the API sends the messages to Groq, Groq requests a tool, the API reads the model package and returns the result, and Groq writes the answer.">
+      <img src="img/agente.svg" data-en-src="img/agente-en.svg" loading="lazy" alt="Secuencia del agente: el usuario pregunta, la API envía los mensajes a Groq, Groq pide una herramienta, la API lee el paquete del modelo y devuelve el resultado, y Groq redacta la respuesta." data-en-alt="Agent sequence: the user asks, the API sends the messages to Groq, Groq requests a tool, the API reads the model package and returns the result, and Groq writes the answer.">
       <figcaption data-en="The agent doesn't answer from memory: it asks its tools for the data, and they read the same model this page uses.">El agente no responde de memoria: pide los datos a las herramientas, que leen el mismo modelo que usa esta página.</figcaption>
     </figure>
   </div>
@@ -318,7 +318,10 @@
     <h2 data-en="Who builds MarketLens">Quiénes hacemos MarketLens</h2>
     <div class="equipo">
       <div class="persona"><span class="inicial" aria-hidden="true">LG</span><div><b>Luis Felipe García</b>
-        <span class="perfiles"><a href="https://github.com/felipegarcian" target="_blank" rel="noopener" aria-label="GitHub de Luis Felipe García" data-en-aria-label="Luis Felipe García on GitHub">GitHub</a></span></div></div>
+        <span class="perfiles">
+          <a href="https://www.linkedin.com/in/luis-felipe-garcia-naranjo/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn de Luis Felipe García" data-en-aria-label="Luis Felipe García on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"/><g fill="#fff"><rect x="6" y="10" width="2.6" height="8"/><circle cx="7.3" cy="6.9" r="1.5"/><path d="M11 10h2.5v1.2c.5-.8 1.4-1.4 2.7-1.4 2 0 2.8 1.3 2.8 3.4V18h-2.6v-4.3c0-1-.3-1.7-1.3-1.7s-1.5.7-1.5 1.7V18H11z"/></g></svg></a>
+          <a href="https://github.com/felipegarcian" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub de Luis Felipe García" data-en-aria-label="Luis Felipe García on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        </span></div></div>
       <div class="persona"><span class="inicial" aria-hidden="true">MT</span><div><b>María del Carmen Torres Jaramillo</b></div></div>
       <div class="persona"><span class="inicial" aria-hidden="true">VH</span><div><b>Valeria Henao</b></div></div>
     </div>
@@ -335,7 +338,7 @@
 </footer>
 
 <script src="datos/marketlens.js?v=2"></script>
-<script src="js/idioma.js?v=3"></script>
+<script src="js/idioma.js?v=4"></script>
 <script src="js/graficas.js?v=5"></script>
 <script src="js/app.js?v=9"></script>
 <script src="js/lente.js?v=5"></script>

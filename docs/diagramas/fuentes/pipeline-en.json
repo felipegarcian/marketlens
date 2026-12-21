@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "MarketLens ML pipeline",
+    "locale": "en",
+    "output": "docs/diagramas/pipeline-en.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Sources"
+    },
+    {
+      "label": "Preparation"
+    },
+    {
+      "label": "Validation"
+    },
+    {
+      "label": "Training"
+    },
+    {
+      "label": "Publishing"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "yahoo",
+      "type": "external",
+      "label": "Yahoo Finance",
+      "sublabel": "adjusted prices",
+      "stage": 0
+    },
+    {
+      "id": "fred",
+      "type": "external",
+      "label": "FRED",
+      "sublabel": "Treasury rates",
+      "stage": 0
+    },
+    {
+      "id": "limpieza",
+      "type": "backend",
+      "label": "Cleaning",
+      "sublabel": "datos.py",
+      "tag": "NYSE calendar",
+      "stage": 1,
+      "explanation": "Renames columns by ticker, uses the ADR's trading calendar, lags FRED by one day, treats negative WTI as missing and cleans spurious USD/COP jumps."
+    },
+    {
+      "id": "variables",
+      "type": "backend",
+      "label": "Features",
+      "sublabel": "features.py",
+      "tag": "5 + target",
+      "stage": 1,
+      "explanation": "Asset return and volatility, 5-day WTI and USD/COP returns, and the 10-year minus 2-year curve slope. Target: the forward 5-day return."
+    },
+    {
+      "id": "walk",
+      "type": "backend",
+      "label": "Walk-forward",
+      "sublabel": "validacion.py",
+      "tag": "34 retrains",
+      "stage": 2,
+      "explanation": "First training on 70% of the history, retraining every 20 days and a 4-day purge between training and test so no future information is used."
+    },
+    {
+      "id": "metricas",
+      "type": "backend",
+      "label": "Metrics",
+      "sublabel": "metricas.py",
+      "tag": "Diebold-Mariano",
+      "stage": 2,
+      "explanation": "MAE, RMSE, R² versus forecasting zero, directional accuracy, range coverage and width, and the Diebold-Mariano test against the naive models."
+    },
+    {
+      "id": "final",
+      "type": "backend",
+      "label": "Final model",
+      "sublabel": "entrenar.py · Ridge",
+      "stage": 3
+    },
+    {
+      "id": "analisis",
+      "type": "backend",
+      "label": "Error analysis",
+      "sublabel": "analisis.py",
+      "stage": 3
+    },
+    {
+      "id": "paquete",
+      "type": "database",
+      "label": ".joblib package",
+      "sublabel": "api/modelos",
+      "stage": 4
+    },
+    {
+      "id": "copia",
+      "type": "database",
+      "label": "marketlens.js",
+      "sublabel": "sitio_web/datos",
+      "stage": 4
+    }
+  ],
+  "flows": [
+    {
+      "id": "precios",
+      "from": "yahoo",
+      "to": "limpieza",
+      "label": "daily prices",
+      "variant": "emphasis"
+    },
+    {
+      "id": "tasas",
+      "from": "fred",
+      "to": "limpieza",
+      "label": "daily rates"
+    },
+    {
+      "id": "serie",
+      "from": "limpieza",
+      "to": "variables",
+      "label": "clean series",
+      "variant": "emphasis"
+    },
+    {
+      "id": "xy",
+      "from": "variables",
+      "to": "walk",
+      "label": "5-day X, y",
+      "variant": "emphasis"
+    },
+    {
+      "id": "backtest",
+      "from": "walk",
+      "to": "metricas",
+      "label": "forecast + range",
+      "variant": "emphasis"
+    },
+    {
+      "id": "historia",
+      "from": "variables",
+      "to": "final",
+      "label": "full history"
+    },
+    {
+      "id": "cuantiles",
+      "from": "walk",
+      "to": "final",
+      "label": "P5 / P95 errors"
+    },
+    {
+      "id": "resultados",
+      "from": "metricas",
+      "to": "analisis",
+      "label": "metrics"
+    },
+    {
+      "id": "modelo",
+      "from": "final",
+      "to": "paquete",
+      "label": "model + forecast",
+      "variant": "emphasis"
+    },
+    {
+      "id": "informe",
+      "from": "analisis",
+      "to": "paquete",
+      "label": "error report"
+    },
+    {
+      "id": "sitio",
+      "from": "paquete",
+      "to": "copia",
+      "label": "exportar_sitio",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Main path",
+      "items": [
+        "From prices to a package with the model, the 90% range and the forecast",
+        "The range comes from the 5th and 95th percentiles of out-of-sample errors"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Leakage guardrails",
+      "items": [
+        "4-day purge between training and test",
+        "FRED is lagged one day because it's published the next day"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Honest result",
+      "items": [
+        "No model significantly beat forecasting 0% or the mean",
+        "90% range coverage: 86.8% Ecopetrol and 88.0% Bancolombia"
+      ]
+    }
+  ]
+}
