@@ -12,7 +12,7 @@
 <meta property="og:title" content="MarketLens · Every stock forecast is wrong. MarketLens shows you by how much.">
 <meta property="og:description" content="5-day return forecasts for Ecopetrol and Bancolombia with a 90% range, tested on 668 out-of-sample days, plus an AI agent that explains the model. Open source.">
 <meta property="og:url" content="https://marketlens-6xix.onrender.com/">
-<link rel="stylesheet" href="estilos.css?v=13">
+<link rel="stylesheet" href="estilos.css?v=16">
 </head>
 <body>
 <a class="saltar" href="#proyeccion" data-en="Skip to the forecast">Saltar a la proyección</a>
@@ -94,39 +94,10 @@
       <div class="lista">
         <div class="lista-titulo"><h2 id="titulo-variables" data-en="Model features">Variables del modelo</h2><span data-en="5-day change">variación 5 días</span></div>
         <p class="nota-lista arriba" data-en="The five signals the model uses to forecast <span data-nombre-activo>Ecopetrol</span>. The weight is how much the forecast moves when the feature rises by one standard deviation.">Las cinco señales con las que el modelo proyecta <span data-nombre-activo>Ecopetrol</span>. El peso es cuánto cambia la proyección si la variable sube una desviación estándar.</p>
-        <ul class="cotizaciones" id="lista-variables"></ul>
-      </div>
-      <div class="lista">
-        <div class="lista-titulo"><h3 data-en="Context">Contexto</h3><span data-en="not in the model">no entra al modelo</span></div>
-        <ul class="cotizaciones" id="lista-contexto"></ul>
+        <ul class="tarjetas-var" id="lista-variables"></ul>
       </div>
       <p class="nota-lista" data-en="Sources: Yahoo Finance (adjusted daily prices) and FRED, from the Federal Reserve Bank of St. Louis (rates, lagged one day), since 2018. <a href=&quot;#metodo&quot;>How they're used →</a>">Fuentes: Yahoo Finance (precios diarios ajustados) y FRED, de la Reserva Federal de St. Louis (tasas, con un día de rezago), desde 2018. <a href="#metodo">Cómo se usan →</a></p>
     </aside>
-  </div>
-</section>
-
-<!-- ============================================================ Manifiesto: las objeciones, de frente -->
-<section class="manifiesto" aria-labelledby="titulo-manifiesto">
-  <div class="contenedor">
-    <span class="sobre" data-en="Why MarketLens is different">Por qué MarketLens es distinto</span>
-    <h2 id="titulo-manifiesto" data-en="Most forecasts sell certainty. <em>We publish the error.</em>">La mayoría de pronósticos venden certeza. <em>Nosotros publicamos el error.</em></h2>
-    <div class="bento">
-      <article>
-        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 26L26 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <h3 data-en="It won't tell you what to buy">No te dice qué comprar</h3>
-        <p data-en="No buy or sell signals. MarketLens measures how much a 5-day forecast can miss, which is what you need before trusting any number.">Ni señales de compra ni de venta. MarketLens mide cuánto puede fallar un pronóstico a 5 días, que es lo que necesitas saber antes de creerle a cualquier cifra.</p>
-      </article>
-      <article>
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="8" y="12" width="16" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 9v13" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></svg>
-        <h3 data-en="It shows a range, tested out of sample">Te da un rango, probado fuera de muestra</h3>
-        <p data-en="The 90% range comes from errors the model actually made on days it had never seen, retrained 34 times as if it had been running live.">El rango del 90 % sale de los errores que el modelo cometió en días que nunca había visto, reentrenado 34 veces como si hubiera funcionado en vivo.</p>
-      </article>
-      <article>
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l13 23H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 13v6M16 23v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <h3 data-en="It admits when it doesn't beat the obvious">Admite cuando no le gana a lo obvio</h3>
-        <p data-en="Today the central value doesn't beat a naive “0%” forecast, and we say so up front. The value is in the range, not in the point.">Hoy el valor central no le gana a pronosticar “0 %”, y lo decimos de frente. El valor está en el rango, no en el punto.</p>
-      </article>
-    </div>
   </div>
 </section>
 
@@ -134,8 +105,8 @@
 <section class="seccion destacada" id="error">
   <div class="contenedor">
     <span class="sobretitulo" data-en="Error analysis · <span data-nombre-activo>Ecopetrol</span>">Análisis del error · <span data-nombre-activo>Ecopetrol</span></span>
-    <h2 data-en="Where it hits, where it misses, and why">Dónde acierta, dónde falla y por qué</h2>
-    <p class="intro" data-en="The heart of MarketLens. Everything below comes from the backtest: <b data-campo=&quot;dias_prueba&quot;>—</b> forecasts made since <b data-campo=&quot;prueba_desde&quot;>—</b> without knowing the outcome, compared with what actually happened. Switch stocks with the tabs above.">El corazón de MarketLens. Todo lo que sigue sale del backtest: <b data-campo="dias_prueba">—</b> proyecciones hechas desde <b data-campo="prueba_desde">—</b> sin conocer el resultado, comparadas con lo que realmente pasó. Cambia de acción en las pestañas de arriba.</p>
+    <h2 data-en="Most forecasts sell certainty. <em>We publish the error.</em>">La mayoría de pronósticos venden certeza. <em>Nosotros publicamos el error.</em></h2>
+    <p class="intro" data-en="Where it hits, where it misses, and why. MarketLens won't tell you what to buy: it measures how much a 5-day forecast can miss. Everything below comes from the backtest: <b data-campo=&quot;dias_prueba&quot;>—</b> forecasts made since <b data-campo=&quot;prueba_desde&quot;>—</b> without knowing the outcome, compared with what actually happened. Switch stocks with the tabs above.">Dónde acierta, dónde falla y por qué. MarketLens no te dice qué comprar: mide cuánto puede fallar un pronóstico a 5 días. Todo lo que sigue sale del backtest: <b data-campo="dias_prueba">—</b> proyecciones hechas desde <b data-campo="prueba_desde">—</b> sin conocer el resultado, comparadas con lo que realmente pasó. Cambia de acción en las pestañas de arriba.</p>
     <div class="kpis">
       <article class="kpi">
         <div class="pregunta" data-en="01 · Does it beat a naive model?">01 · ¿Le gana a un modelo ingenuo?</div>
@@ -346,7 +317,8 @@
     <span class="sobretitulo" data-en="Team">Equipo</span>
     <h2 data-en="Who builds MarketLens">Quiénes hacemos MarketLens</h2>
     <div class="equipo">
-      <div class="persona"><span class="inicial" aria-hidden="true">LG</span><div><b>Luis Felipe García</b></div></div>
+      <div class="persona"><span class="inicial" aria-hidden="true">LG</span><div><b>Luis Felipe García</b>
+        <span class="perfiles"><a href="https://github.com/felipegarcian" target="_blank" rel="noopener" aria-label="GitHub de Luis Felipe García" data-en-aria-label="Luis Felipe García on GitHub">GitHub</a></span></div></div>
       <div class="persona"><span class="inicial" aria-hidden="true">MT</span><div><b>María del Carmen Torres Jaramillo</b></div></div>
       <div class="persona"><span class="inicial" aria-hidden="true">VH</span><div><b>Valeria Henao</b></div></div>
     </div>
@@ -364,8 +336,8 @@
 
 <script src="datos/marketlens.js?v=2"></script>
 <script src="js/idioma.js?v=3"></script>
-<script src="js/graficas.js?v=4"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/graficas.js?v=5"></script>
+<script src="js/app.js?v=9"></script>
 <script src="js/lente.js?v=5"></script>
 <script src="js/chat.js?v=2"></script>
 </body>

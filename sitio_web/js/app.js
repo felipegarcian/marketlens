@@ -323,36 +323,49 @@
     ret_usdcop_5d: ["Los ADR cotizan en dólares", "The ADRs trade in dollars"],
     curva_10y_2y: ["Apetito por riesgo en EE. UU.", "US risk appetite"],
   };
-  function filaVariable({ sim, nom, peso, valor, chipHtml, spark, sube }, i, grupo) {
+  const flechaPequena = (sube) => flecha(sube);
+  // Tarjeta estilo "acciones relacionadas": símbolo, nombre, dato, variación grande y minigráfica
+  function tarjeta({ sim, nom, dato, cambio, tono, peso, porque, contexto }, i) {
     const pesoTxt = peso === undefined ? "" :
-      `<span class="peso">${T("peso", "weight")} ${peso >= 0 ? "+" : "−"}${pp(Math.abs(peso), 2)} pp</span>`;
-    return { html: `<li><div class="fila-q">
-        <span><span class="sim">${sim}</span><span class="nom">${nom}</span>${pesoTxt}</span>
-        <span class="spark" data-${grupo}="${i}"></span>
-        <span class="valores"><span class="val">${valor}</span>${chipHtml || ""}</span>
-      </div></li>`, spark, sube, grupo, i };
+      `<span class="tv-peso" title="${T("Cambio en la proyección si la variable sube una desviación estándar", "Change in the forecast if the feature rises one standard deviation")}">${T("peso", "weight")} ${peso >= 0 ? "+" : "−"}${pp(Math.abs(peso), 2)} pp</span>`;
+    const etiqueta = contexto ? `<span class="tv-peso contexto" title="${T("No entra al modelo", "Not used by the model")}">${T("contexto", "context")}</span>` : pesoTxt;
+    const cambioHtml = tono === "neutro"
+      ? `<span class="tv-cambio neutro">${cambio}</span>`
+      : `<span class="tv-cambio ${tono}">${cambio}${flechaPequena(tono === "sube")}</span>`;
+    return `<li class="tarjeta-var${contexto ? " es-contexto" : ""}">
+        <div class="tv-cabeza"><span class="tv-sim">${sim}</span>${etiqueta}</div>
+        <span class="tv-nom" title="${nom}">${nom}</span>
+        <span class="tv-dato">${dato}</span>
+        ${cambioHtml}
+        <span class="tv-porque">${porque}</span>
+        <span class="tv-spark" data-tarjeta="${i}"></span>
+      </li>`;
   }
   function pintarVariables() {
     const A = D.activos[activo], M = A.mercado, ctx = D.contexto || [];
     const peso = Object.fromEntries((A.analisis.importancia || []).map((v) => [v.variable, v.valor]));
     const de = (s) => ctx.find((c) => c.simbolo === s);
-    const filas = [];
+    const tonoDe = (v) => (v >= 0 ? "sube" : "baja");
+    const tarjetas = [];
     if (M) {
-      filas.push({ variable: "ret_activo_5d", sim: `${T("Retorno 5 d", "5-day return")} · ${TICKER[activo]}`, valor: pctSigno(M.var_5d, 2), spark: M.valores.slice(-21), sube: M.var_5d >= 0 });
-      filas.push({ variable: "vol_activo_20d", sim: T("Volatilidad 20 d", "20-day volatility"), valor: pct(M.vol_20d, 2), spark: volatilidadMovil(M.valores), sube: true });
+      tarjetas.push({ variable: "ret_activo_5d", sim: `${TICKER[activo]} · 5D`, nom: T("Retorno 5 días", "5-day return"),
+        dato: usd(M.ultimo), cambio: pctSigno(M.var_5d, 2), tono: tonoDe(M.var_5d), spark: M.valores.slice(-21) });
+      tarjetas.push({ variable: "vol_activo_20d", sim: T("VOL · 20D", "VOL · 20D"), nom: T("Volatilidad diaria", "Daily volatility"),
+        dato: T("desviación de 20 días", "20-day std. dev."), cambio: pct(M.vol_20d, 2), tono: "neutro", spark: volatilidadMovil(M.valores) });
     }
-    [["ret_wti_5d", "WTI", T("Petróleo WTI", "WTI crude")], ["ret_usdcop_5d", "USD/COP", T("Dólar USD/COP", "USD/COP")], ["curva_10y_2y", "10A–2A", T("Curva 10A–2A", "10Y–2Y curve")]]
-      .forEach(([variable, s, sim]) => {
-        const c = de(s);
-        if (c) filas.push({ variable, sim, valor: valorContexto(c), chipHtml: chip(c.var_5d, { tasa: c.es_tasa, texto: true }), spark: c.valores.slice(-21), sube: c.var_5d >= 0 });
+    [["ret_wti_5d", "WTI", T("Petróleo WTI", "WTI crude oil")], ["ret_usdcop_5d", "USD/COP", T("Dólar en pesos", "Dollar in pesos")], ["curva_10y_2y", T("10A–2A", "10Y–2Y"), T("Curva de tasas", "Yield curve")]]
+      .forEach(([variable, s, nom]) => {
+        const c = de(variable === "curva_10y_2y" ? "10A–2A" : s);
+        if (!c) return;
+        const cambio = c.es_tasa ? `${c.var_5d >= 0 ? "+" : "−"}${numero(Math.abs(c.var_5d))} pp` : pctSigno(c.var_5d, 2);
+        tarjetas.push({ variable, sim: s, nom, dato: valorContexto(c), cambio, tono: tonoDe(c.var_5d), spark: c.valores.slice(-21) });
       });
-    const hechas = filas.map((f, i) => filaVariable({ ...f, nom: T(...POR_QUE[f.variable]), peso: peso[f.variable] }, i, "var"));
-    $("#lista-variables").innerHTML = hechas.map((h) => h.html).join("");
-    const extra = ctx.filter((c) => c.simbolo === "S&P 500").map((c, i) => filaVariable({
-      sim: c.simbolo, nom: T("Bolsa de EE. UU.", "US stock market"), valor: valorContexto(c),
-      chipHtml: chip(c.var_5d, { texto: true }), spark: c.valores.slice(-21), sube: c.var_5d >= 0 }, i, "ctx"));
-    $("#lista-contexto").innerHTML = extra.map((h) => h.html).join("");
-    [...hechas, ...extra].forEach((h) => G.sparkline(document.querySelector(`[data-${h.grupo}="${h.i}"]`), h.spark, h.sube));
+    tarjetas.forEach((tj) => { tj.peso = peso[tj.variable]; tj.porque = T(...POR_QUE[tj.variable]); });
+    const sp = de("S&P 500");
+    if (sp) tarjetas.push({ sim: "S&P 500", nom: T("Bolsa EE. UU.", "US stocks"), dato: valorContexto(sp),
+      cambio: pctSigno(sp.var_5d, 2), tono: tonoDe(sp.var_5d), porque: T("Solo contexto: no entra al modelo", "Context only: not in the model"), contexto: true, spark: sp.valores.slice(-21) });
+    $("#lista-variables").innerHTML = tarjetas.map(tarjeta).join("");
+    tarjetas.forEach((tj, i) => G.sparkArea(document.querySelector(`[data-tarjeta="${i}"]`), tj.spark, tj.tono));
   }
 
   // ------------------------------------------------------------ Eventos

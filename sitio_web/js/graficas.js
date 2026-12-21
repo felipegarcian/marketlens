@@ -304,6 +304,28 @@
     el("circle", { cx: x(n - 1), cy: y(valores[n - 1]), r: 2.4, style: `fill:${color}` }, svg);
   }
 
+  // 8b. Minigráfica de área a todo el ancho de una tarjeta, con línea punteada en el valor inicial
+  let idDegradado = 0;
+  function sparkArea(contenedor, valores, tono) {
+    const W = 200, H = 46, n = valores.length;
+    const svg = lienzo(contenedor, W, H, "");
+    svg.removeAttribute("role"); svg.removeAttribute("aria-label"); svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("preserveAspectRatio", "none");
+    const lo = Math.min(...valores), hi = Math.max(...valores);
+    const x = escala(0, n - 1, 0, W), y = escala(lo, hi, H - 4, 6);
+    const color = { sube: "var(--sube)", baja: "var(--baja)", neutro: "var(--serie-modelo)" }[tono];
+    const id = "deg-" + (++idDegradado);
+    const grad = el("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 }, el("defs", {}, svg));
+    el("stop", { offset: "0", style: `stop-color:${color};stop-opacity:.28` }, grad);
+    el("stop", { offset: "1", style: `stop-color:${color};stop-opacity:0` }, grad);
+    let d = "";
+    valores.forEach((v, i) => { d += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); });
+    el("path", { d: d + `L${W},${H}L0,${H}Z`, fill: `url(#${id})` }, svg);
+    el("line", { x1: 0, x2: W, y1: y(valores[0]), y2: y(valores[0]), style: "stroke:var(--gris)", "stroke-width": 1,
+      "stroke-dasharray": "1.5 3", opacity: .7, "vector-effect": "non-scaling-stroke" }, svg);
+    el("path", { d, fill: "none", style: `stroke:${color}`, "stroke-width": 1.6, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }, svg);
+  }
+
   // 9. Precio de cierre con cruz y tooltip (ficha de la acción)
   function precio(contenedor, serie, formato) {
     const W = 760, H = 260, m = { t: 14, r: 60, b: 28, l: 8 };
@@ -353,5 +375,5 @@
     });
   }
 
-  window.MLGraficas = { backtest, cobertura, barras, histograma, puntos, pesos, walkForward, sparkline, precio, pct, pctSigno, fechaTexto };
+  window.MLGraficas = { backtest, cobertura, barras, histograma, puntos, pesos, walkForward, sparkline, sparkArea, precio, pct, pctSigno, fechaTexto };
 })();
