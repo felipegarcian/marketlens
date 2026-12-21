@@ -123,7 +123,7 @@ tests/              data, leakage, validation and API tests
 ## Team
 
 - **Luis Felipe García** · [LinkedIn](https://www.linkedin.com/in/luis-felipe-garcia-naranjo/) · [GitHub](https://github.com/felipegarcian)
-- **María del Carmen Torres Jaramillo**
+- **María del Carmen Torres Jaramillo** · [LinkedIn](https://www.linkedin.com/in/mar%C3%ADa-del-carmen-torres-jaramillo-1b2124302/)
 - **Valeria Vélez Henao** · [LinkedIn](https://www.linkedin.com/in/valeria-v%C3%A9lez-henao-68293929b) · [GitHub](https://github.com/Valeriahenao9211)
 
 Final project for the Artificial Intelligence course at Estud-IA (group C2-IA-LM18-G4).
