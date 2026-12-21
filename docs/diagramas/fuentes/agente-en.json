@@ -29,8 +29,8 @@
     {
       "id": "groq",
       "type": "cloud",
-      "label": "Groq",
-      "sublabel": "gpt-oss-120b"
+      "label": "LLM provider",
+      "sublabel": "Groq by default"
     },
     {
       "id": "herramientas",
@@ -205,7 +205,7 @@
       "dot": "rose",
       "title": "Safeguards",
       "items": [
-        "Without GROQ_API_KEY or with AGENTE_ACTIVO=false it returns 503",
+        "Without a provider key or with AGENTE_ACTIVO=false it returns 503",
         "The API stores no conversations; the history lives in the browser"
       ]
     }

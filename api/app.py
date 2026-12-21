@@ -125,10 +125,14 @@ def resumen_backtest(paquete: dict) -> dict:
     return {
         "mae": round(m["mae"], 5),
         "r2_vs_pronosticar_cero": round(m["r2_oos"], 4),
+        "r2_vs_media_historica": round(m["r2_vs_media"], 4) if "r2_vs_media" in m else None,
         "p_valor_vs_cero": round(m["dm_p"], 3),
         "p_valor_vs_media": round(m["dm_p_media"], 3),
         "acierto_direccion": round(m["acierto_direccion"], 4),
         "cobertura": {k.removeprefix("cobertura_"): round(v, 4) for k, v in m.items() if k.startswith("cobertura_")},
+        # Veredicto por nivel: "calibrado" solo si la cobertura queda a ±5 puntos del nivel.
+        # Cubrir de más ("demasiado ancho") también es descalibración.
+        "calibracion": {k.removeprefix("calibracion_"): v for k, v in m.items() if k.startswith("calibracion_")},
         "senal_validada": paquete["senal_validada"],
     }
 
@@ -208,6 +212,10 @@ def predecir(activo: str, entrada: Variables):
 
 # ---------------------------------------------------------------- Agente (sesión 9)
 
+# Proveedor del modelo de lenguaje: cualquiera con API compatible con OpenAI (chat completions con
+# herramientas). Por defecto Groq; para OpenRouter, Ollama, LM Studio o vLLM basta con cambiar
+# AGENTE_URL, AGENTE_MODELO y la clave (AGENTE_API_KEY). Ver docs/04_publicacion.md.
+URL_GROQ = "https://api.groq.com/openai/v1"
 MODELO_AGENTE = os.getenv("AGENTE_MODELO", "openai/gpt-oss-120b")
 INSTRUCCIONES_BASE = ("Eres el asistente de MarketLens. Responde en español, en texto plano y en pocas "
                       "frases. No das recomendaciones de inversión.")
@@ -263,7 +271,10 @@ def consultar_desempeno(activo: str) -> dict:
         "variables": an.get("importancia", []), "resumen": an["resumen"],
         "por_volatilidad": an["por_volatilidad"], "por_periodo": an["por_periodo"],
         "peores_fallos": an["peores_fallos"], "senal_validada": p["senal_validada"],
-        "nota": "Retornos y errores en fracción (0.05 = 5 %). p-valor < 0.05 = mejora significativa.",
+        "nota": ("Retornos y errores en fracción (0.05 = 5 %). p-valor < 0.05 = mejora significativa. "
+                 "resumen.calibracion: el rango está calibrado solo si su cobertura queda a ± "
+                 "tolerancia_cobertura del nivel; cubrir de más significa un rango demasiado ancho, "
+                 "no un acierto."),
     }
 
 
@@ -301,9 +312,30 @@ INSTRUCCION_INGLES = (
 )
 
 
+def url_proveedor() -> str:
+    return os.getenv("AGENTE_URL", URL_GROQ)
+
+
+def clave_proveedor() -> str | None:
+    """AGENTE_API_KEY sirve para cualquier proveedor. GROQ_API_KEY se mantiene por compatibilidad,
+    pero solo se usa si el destino es Groq: así un AGENTE_URL nuevo sin su propia clave no le
+    entrega la clave de Groq a otro proveedor (el agente responde 503 "no configurado").
+    Un servidor local (Ollama, LM Studio) no valida la clave, pero el cliente exige un texto."""
+    clave = os.getenv("AGENTE_API_KEY")
+    if clave:
+        return clave
+    return os.getenv("GROQ_API_KEY") if url_proveedor() == URL_GROQ else None
+
+
+def parametros_extra() -> dict:
+    # reasoning_effort es propio de Groq para gpt-oss; otros proveedores lo nombran distinto o no lo aceptan.
+    return {"reasoning_effort": "low"} if "gpt-oss" in MODELO_AGENTE and url_proveedor() == URL_GROQ else {}
+
+
 def crear_cliente(clave: str):
     from openai import OpenAI  # import diferido: la API funciona aunque el agente no se use
-    return OpenAI(api_key=clave, base_url="https://api.groq.com/openai/v1", timeout=30)
+    return OpenAI(api_key=clave, base_url=url_proveedor(),
+                  timeout=float(os.getenv("AGENTE_TIMEOUT", "30")))
 
 
 @app.post("/agente")
@@ -312,7 +344,7 @@ def agente(c: Conversacion, request: Request):
 
     if os.getenv("AGENTE_ACTIVO", "true").lower() == "false":
         raise HTTPException(503, "El agente está temporalmente fuera de servicio.")
-    clave = os.getenv("GROQ_API_KEY")
+    clave = clave_proveedor()
     if not clave:
         raise HTTPException(503, "El agente no está configurado.")
     if c.mensajes[-1].rol != "usuario":
@@ -325,12 +357,12 @@ def agente(c: Conversacion, request: Request):
         {"role": "user" if m.rol == "usuario" else "assistant", "content": m.contenido}
         for m in c.mensajes
     ]
-    extra = {"reasoning_effort": "low"} if "gpt-oss" in MODELO_AGENTE else {}
+    extra = parametros_extra()
     try:
         for _ in range(5):
             r = cliente.chat.completions.create(
                 model=MODELO_AGENTE, messages=mensajes, tools=HERRAMIENTAS,
-                tool_choice="auto", max_completion_tokens=800, temperature=0.3,
+                tool_choice="auto", max_tokens=800, temperature=0.3,  # max_tokens: lo aceptan todos
                 extra_body=extra)
             msg = r.choices[0].message
             if not msg.tool_calls:

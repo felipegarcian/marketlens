@@ -1,6 +1,6 @@
 # Ficha del proyecto — MarketLens
 
-**Equipo:** Luis Felipe García · María del Carmen Torres Jaramillo · Valeria Henao. **Publicación:** intervalo del 90 % (mejor calibrado que el de 65 %), landing con proyección en un clic, análisis del error y agente con Groq (ver [04_publicacion.md](04_publicacion.md)).
+**Equipo:** Luis Felipe García · María del Carmen Torres Jaramillo · Valeria Henao. **Publicación:** intervalo del 90 % (mejor calibrado que el de 65 %), landing con proyección en un clic, análisis del error y agente con un proveedor LLM compatible con OpenAI, hoy Groq (ver [04_publicacion.md](04_publicacion.md)).
 
 ## Problema
 
@@ -52,23 +52,29 @@ Walk-Forward expansivo: primer entrenamiento con el 70 % inicial, reentreno cada
 
 | Criterio | Umbral | Para qué |
 |---|---|---|
-| R² fuera de muestra vs. pronosticar 0 (`r2_oos`) | > 0 | El modelo reduce el error |
+| R² fuera de muestra vs. pronosticar 0 y vs. la media histórica (`r2_oos`, `r2_vs_media`) | > 0 | El modelo reduce el error frente a ambas referencias |
 | Diebold-Mariano vs. `cero` y vs. `media` (`dm_p`, `dm_p_media`) | < 0,05 | La mejora no es suerte |
 | Estabilidad | Se mantiene en al menos 2 de 3 sub-periodos de prueba | No depende de un solo episodio |
-| Cobertura del intervalo | nivel ± 5 puntos | El rango comunica bien el riesgo |
+| Cobertura del intervalo (`calibracion_XX`) | nivel ± 5 puntos; pasarse también falla ("demasiado ancho") | El rango comunica bien el riesgo |
 | Acierto de dirección | > % de días al alza del periodo (lo que logra `media`) | Útil para decidir sentido |
 
 **Go (pronóstico de retorno):** cumple los tres primeros.
 **Go parcial (pronóstico de rango):** solo cumple la cobertura; se publica el intervalo y el valor
-central se presenta como referencia, con advertencia (así lo hace hoy la API: `senal_validada`).
+central se presenta como referencia, con advertencia (así lo hace hoy la API: `senal_validada`, que
+exige los dos primeros criterios: `r2_oos > 0`, `r2_vs_media > 0`, `dm_p < 0,05` y `dm_p_media < 0,05`).
+
+El `r2` clásico se mide contra la media del periodo de **prueba**, que usa datos futuros y no es un
+pronóstico posible; por eso no se usa para decidir. La comparación válida es `r2_vs_media`.
 **No-go:** no cumple ninguno; replantear el objetivo (ver bitácora, línea "volatilidad").
 
-## Estado (2026-12-14)
+## Estado (2026-12-20)
 
 Fase de validación. Con los datos corregidos, **ningún modelo supera con significancia a las
 referencias ingenuas** en Ecopetrol ni en Bancolombia, en horizontes de 1, 5 y 20 días
-(detalle en [03_bitacora_experimentos.md](03_bitacora_experimentos.md)). Los intervalos empíricos
-al 90 % están razonablemente calibrados; al 65 % quedan algo angostos.
+(detalle en [03_bitacora_experimentos.md](03_bitacora_experimentos.md)). En Bancolombia algunos
+modelos le ganan a "pronosticar 0" (p = 0,047 en E-16), pero no a la media histórica (p = 0,37):
+es la tendencia del periodo, no señal. Los intervalos empíricos al 90 % están calibrados (86,8 % y
+88,0 % en los modelos publicados); al 65 % quedan algo angostos en Ecopetrol (59 %).
 
 ## Riesgos y supuestos
 

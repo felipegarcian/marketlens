@@ -66,3 +66,27 @@ def test_separar_deja_ultima_fila_para_pronostico(crudo_sintetico):
     assert y.notna().all()
     assert ultimo.index[0] == tabla.index[-1]
     assert ultimo.index[0] > X.index[-1]
+
+
+def test_validar_columnas_acepta_datos_correctos(crudo_sintetico):
+    assert datos.validar_columnas(crudo_sintetico) is crudo_sintetico
+
+
+def test_validar_columnas_detecta_el_cruce_del_notebook(crudo_sintetico):
+    # El notebook original asignó los nombres por posición sobre el orden alfabético de
+    # yfinance (CIB, CL=F, COP=X, EC, ^GSPC): WTI <- CIB, USD_COP <- WTI, Bancolombia <- USD/COP.
+    cruzado = crudo_sintetico.rename(columns={
+        "Bancolombia_CIB": "WTI_Crude", "WTI_Crude": "USD_COP", "USD_COP": "Bancolombia_CIB",
+    })
+    with pytest.raises(ValueError, match="cruzadas") as error:
+        datos.validar_columnas(cruzado)
+    # El precio de CIB (~30 USD) cabe en el rango del WTI; el cruce lo delatan las otras dos.
+    for columna in ("USD_COP", "Bancolombia_CIB"):
+        assert columna in str(error.value)
+
+
+def test_cargar_rechaza_un_csv_cruzado(crudo_sintetico, tmp_path):
+    ruta = tmp_path / "crudo.csv"
+    crudo_sintetico.rename(columns={"USD_COP": "Bancolombia_CIB", "Bancolombia_CIB": "USD_COP"}).to_csv(ruta)
+    with pytest.raises(ValueError, match="cruzadas"):
+        datos.cargar(ruta, descargar_si_falta=False)

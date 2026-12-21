@@ -61,7 +61,7 @@ def test_clave_api(cliente, monkeypatch):
     assert ok.status_code == 200
 
 
-# ---------------------------------------------------------------- Agente (Groq simulado)
+# ---------------------------------------------------------------- Agente (proveedor LLM simulado)
 
 class _Obj:
     def __init__(self, **kw):
@@ -110,6 +110,7 @@ def _preguntar(cliente, texto):
 
 def test_agente_sin_clave(cliente, monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("AGENTE_API_KEY", raising=False)
     assert _preguntar(cliente, "hola").status_code == 503
 
 
@@ -175,3 +176,60 @@ def test_agente_idioma_invalido(cliente, agente_falso):
     agente_falso("consultar_proyeccion")
     r = cliente.post("/agente", json={"idioma": "fr", "mensajes": [{"rol": "usuario", "contenido": "hola"}]})
     assert r.status_code == 422
+
+
+# ---------------------------------------------------------------- Proveedor del LLM
+
+def _limpiar_proveedor(monkeypatch):
+    for var in ("AGENTE_URL", "AGENTE_API_KEY", "GROQ_API_KEY", "AGENTE_TIMEOUT"):
+        monkeypatch.delenv(var, raising=False)
+
+
+def test_proveedor_por_defecto_es_groq(monkeypatch):
+    import app as modulo_app
+    _limpiar_proveedor(monkeypatch)
+    monkeypatch.setenv("GROQ_API_KEY", "clave-groq")
+    assert modulo_app.clave_proveedor() == "clave-groq"
+    cliente_llm = modulo_app.crear_cliente(modulo_app.clave_proveedor())
+    assert str(cliente_llm.base_url).startswith("https://api.groq.com/openai/v1")
+    assert cliente_llm.timeout == 30
+    if "gpt-oss" in modulo_app.MODELO_AGENTE:
+        assert modulo_app.parametros_extra() == {"reasoning_effort": "low"}
+
+
+def test_proveedor_compatible_con_openai(monkeypatch):
+    """Otro proveedor (OpenRouter, Ollama, LM Studio...) solo cambia dirección y clave."""
+    import app as modulo_app
+    _limpiar_proveedor(monkeypatch)
+    monkeypatch.setenv("AGENTE_URL", "http://localhost:11434/v1")
+    monkeypatch.setenv("AGENTE_API_KEY", "local")
+    monkeypatch.setenv("AGENTE_TIMEOUT", "90")
+    cliente_llm = modulo_app.crear_cliente(modulo_app.clave_proveedor())
+    assert str(cliente_llm.base_url).startswith("http://localhost:11434/v1")
+    assert cliente_llm.timeout == 90
+    assert modulo_app.parametros_extra() == {}  # reasoning_effort es solo de Groq
+
+
+def test_agente_acepta_clave_generica(cliente, monkeypatch):
+    import app as modulo_app
+    _limpiar_proveedor(monkeypatch)
+    monkeypatch.setenv("AGENTE_API_KEY", "clave-generica")
+    falso = _ClienteFalso("consultar_proyeccion", '{"activo": "ecopetrol"}')
+    recibida = []
+    monkeypatch.setattr(modulo_app, "crear_cliente", lambda clave: recibida.append(clave) or falso)
+    assert _preguntar(cliente, "¿Proyección de Ecopetrol?").status_code == 200
+    assert recibida == ["clave-generica"]
+    assert falso.llamadas[0]["max_tokens"] == 800
+
+
+def test_clave_de_groq_no_viaja_a_otro_proveedor(cliente, monkeypatch):
+    """Con AGENTE_URL de otro proveedor y solo GROQ_API_KEY, no se usa la clave de Groq."""
+    import app as modulo_app
+    _limpiar_proveedor(monkeypatch)
+    monkeypatch.setenv("GROQ_API_KEY", "clave-groq")
+    monkeypatch.setenv("AGENTE_URL", "https://openrouter.ai/api/v1")
+    assert modulo_app.clave_proveedor() is None
+    recibida = []
+    monkeypatch.setattr(modulo_app, "crear_cliente", lambda clave: recibida.append(clave))
+    assert _preguntar(cliente, "hola").status_code == 503
+    assert recibida == []

@@ -74,8 +74,8 @@ def entrenar(activo: str = "ecopetrol", nombre_modelo: str = "ridge", conjunto: 
     res_media = validacion.walk_forward(X, y, lambda: modelos.crear("media"), **kw)
     m, m_ref = metricas.evaluar(res, horizonte), metricas.evaluar(res_ref, horizonte)
     residuos = (res["real"] - res["prediccion"]).to_numpy()
-    m["dm_p_media"] = metricas.diebold_mariano(
-        residuos, (res_media["real"] - res_media["prediccion"]).to_numpy(), horizonte)
+    frente_media = metricas.comparar_con_base(res, res_media, horizonte)
+    m["r2_vs_media"], m["dm_p_media"] = frente_media["r2"], frente_media["dm_p"]
     cuantiles = {
         nv: (float(np.quantile(residuos, (1 - nv) / 2)), float(np.quantile(residuos, (1 + nv) / 2)))
         for nv in niveles
@@ -88,7 +88,8 @@ def entrenar(activo: str = "ecopetrol", nombre_modelo: str = "ridge", conjunto: 
     fecha_base = X_ultimo.index[-1]
     esperado = float(modelo.predict(X_ultimo)[0])
     # Solo hay "señal" si el modelo le gana con significancia a ambas referencias ingenuas.
-    senal_validada = bool(m["r2_oos"] > 0 and m["dm_p"] < 0.05 and m["dm_p_media"] < 0.05)
+    senal_validada = bool(m["r2_oos"] > 0 and m["r2_vs_media"] > 0
+                          and m["dm_p"] < 0.05 and m["dm_p_media"] < 0.05)
 
     # 4. Análisis del error para el sitio y el agente.
     informe = analisis.construir(res, res_ref, res_media, tabla["vol_activo_20d"], horizonte,
@@ -174,7 +175,7 @@ def exportar_sitio(paquetes: list[dict], ruta: Path = config.RAIZ / "sitio_web" 
 
 def escribir_requirements_api(ruta: Path = config.RAIZ / "api" / "requirements.txt") -> None:
     """Fija en la API las mismas versiones con que se entrenó (igual que en la sesión 8).
-    ``openai`` es el cliente con el que el agente habla con Groq (sesión 9)."""
+    ``openai`` es el cliente con el que el agente habla con el proveedor LLM (Groq por defecto)."""
     librerias = ["fastapi", "uvicorn", "joblib", "scikit-learn", "pandas", "numpy", "openai"]
     ruta.write_text("".join(f"{n}=={version(n)}\n" for n in librerias), encoding="utf-8")
 
@@ -198,7 +199,8 @@ def main(argv=None) -> None:
         m, pr = paquete["metricas_backtest"], paquete["pronostico"]
         print(f"[{activo}] guardado {ruta.relative_to(config.RAIZ)} ({ruta.stat().st_size/1024:.0f} KB)")
         print(f"  Backtest: MAE {m['mae']*100:.2f}% | R2 vs cero {m['r2_oos']:+.4f} | "
-              f"DM p={m['dm_p']:.3f} | cobertura 90% {m['cobertura_90']*100:.1f}%")
+              f"R2 vs media {m['r2_vs_media']:+.4f} | DM p={m['dm_p']:.3f} | "
+              f"cobertura 90% {m['cobertura_90']*100:.1f}% ({m['calibracion_90']})")
         print(f"  Pronóstico {pr['fecha_base']} -> {pr['fecha_objetivo_aprox']}: "
               f"{pr['retorno_esperado']*100:+.2f}% | señal validada: {paquete['senal_validada']}")
     # El sitio muestra todos los activos que tengan paquete, no solo los recién entrenados.

@@ -65,8 +65,8 @@
     {
       "id": "groq",
       "type": "cloud",
-      "label": "Groq",
-      "sublabel": "LLM gpt-oss-120b"
+      "label": "LLM provider",
+      "sublabel": "Groq by default"
     },
     {
       "id": "sitio",
@@ -194,7 +194,7 @@
       "dot": "rose",
       "title": "Agent security",
       "items": [
-        "GROQ_API_KEY and the instructions live only on Render",
+        "The LLM provider key and the instructions live only on Render",
         "Per-IP and global limits; AGENTE_ACTIVO turns it off without redeploying"
       ]
     }

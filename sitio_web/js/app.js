@@ -168,9 +168,26 @@
     const mejorIngenuo = Math.min(r.mae_cero, r.mae_media);
     $("#r1").textContent = A.senal_validada ? T("Sí", "Yes") : T("Todavía no", "Not yet");
     $("#r1").className = "respuesta" + (A.senal_validada ? "" : " no");
+    // Cada referencia se juzga con su propio p-valor: se puede ganarle a una y no a la otra
+    // (p. ej. a "pronosticar 0" por la tendencia del periodo, pero no a la media histórica).
+    const significativo = (p) => typeof p === "number" && p < 0.05;
+    const pCero = `p = ${num(r.p_valor_vs_cero)}`, pMedia = `p = ${num(r.p_valor_vs_media)}`;
+    const vsCero = significativo(r.p_valor_vs_cero), vsMedia = significativo(r.p_valor_vs_media);
+    const veredictoIngenuo =
+      vsCero && vsMedia
+        ? T(`La mejora es significativa frente a ambos (${pCero} frente a 0 %; ${pMedia} frente al promedio).`,
+            `The improvement is significant against both (${pCero} vs. 0%; ${pMedia} vs. the mean).`)
+      : vsCero
+        ? T(`La mejora es significativa frente a 0 % (${pCero}), pero no frente al promedio (${pMedia}).`,
+            `The improvement is significant against 0% (${pCero}), but not against the mean (${pMedia}).`)
+      : vsMedia
+        ? T(`La mejora es significativa frente al promedio (${pMedia}), pero no frente a 0 % (${pCero}).`,
+            `The improvement is significant against the mean (${pMedia}), but not against 0% (${pCero}).`)
+        : T(`La diferencia no es significativa ni frente a 0 % (${pCero}) ni frente al promedio (${pMedia}).`,
+            `The difference isn't significant against 0% (${pCero}) or against the mean (${pMedia}).`);
     $("#r1-texto").textContent = T(
-      `Error promedio del modelo: ${pct(r.mae_modelo, 2)}. Pronosticar 0 %: ${pct(r.mae_cero, 2)}; pronosticar el promedio: ${pct(r.mae_media, 2)}. La diferencia no es significativa (p = ${num(r.p_valor_vs_media)}).`,
-      `Model's average error: ${pct(r.mae_modelo, 2)}. Forecasting 0%: ${pct(r.mae_cero, 2)}; forecasting the historical mean: ${pct(r.mae_media, 2)}. The difference isn't significant (p = ${num(r.p_valor_vs_media)}).`);
+      `Error promedio del modelo: ${pct(r.mae_modelo, 2)}. Pronosticar 0 %: ${pct(r.mae_cero, 2)}; pronosticar el promedio: ${pct(r.mae_media, 2)}. ${veredictoIngenuo}`,
+      `Model's average error: ${pct(r.mae_modelo, 2)}. Forecasting 0%: ${pct(r.mae_cero, 2)}; forecasting the historical mean: ${pct(r.mae_media, 2)}. ${veredictoIngenuo}`);
     $("#r2").textContent = `± ${pct(r.ancho_promedio / 2, 0)}`;
     $("#r2-texto").textContent = T(
       `El rango del 90 % mide en promedio ${pp(r.ancho_promedio)} puntos de ancho y contuvo el resultado real el ${pct(r.cobertura)} de las veces (meta: 90 %).`,
@@ -181,10 +198,23 @@
     $("#r3-texto").textContent = T(
       `Con volatilidad alta el rango acierta ${pct(alta.cobertura)} en vez de 90 %, y en algunas ventanas de 60 días cayó a ${pct(minMovil, 0)}. Ahí aparecen los peores fallos.`,
       `When volatility is high the range hits ${pct(alta.cobertura)} instead of 90%, and in some 60-day windows it fell to ${pct(minMovil, 0)}. That's where the worst misses happen.`);
+    // Calibrado solo si la cobertura queda cerca del nivel: cubrir de más también es fallar.
+    const nivel = Math.round(r.nivel * 100);
+    const tolerancia = pp(r.tolerancia_cobertura ?? 0.05, 0);
+    const lecturaCobertura = {
+      "calibrado": T(`Queda a menos de ${tolerancia} puntos de la meta: el rango está calibrado.`,
+                     `It's within ${tolerancia} points of the target: the range is calibrated.`),
+      "demasiado ancho": T("Cubre más de lo prometido: el rango es más ancho de lo necesario y exagera la incertidumbre.",
+                           "It covers more than promised: the range is wider than needed and overstates the uncertainty."),
+      "demasiado angosto": T("Cubre menos de lo prometido: el rango es demasiado estrecho y subestima el riesgo.",
+                             "It covers less than promised: the range is too narrow and understates the risk."),
+    }[r.calibracion] ?? "";
+    const fuera = r.fallos_arriba + r.fallos_abajo;
     $("#r4").textContent = pct(r.cobertura);
+    $("#r4").className = "respuesta" + (r.calibracion && r.calibracion !== "calibrado" ? " no" : "");
     $("#r4-texto").textContent = T(
-      `El rango prometía acertar 90 % y acertó ${pct(r.cobertura)}: ${r.fallos_arriba + r.fallos_abajo} de ${r.dias_prueba} resultados quedaron fuera. Casi cumple, y por eso lo publicamos.`,
-      `The range promised 90% and delivered ${pct(r.cobertura)}: ${r.fallos_arriba + r.fallos_abajo} of ${r.dias_prueba} outcomes fell outside. Close to the promise, which is why we publish it.`);
+      `El rango prometía acertar ${nivel} % y acertó ${pct(r.cobertura)}: ${fuera} de ${r.dias_prueba} resultados quedaron fuera. ${lecturaCobertura}`,
+      `The range promised ${nivel}% and delivered ${pct(r.cobertura)}: ${fuera} of ${r.dias_prueba} outcomes fell outside. ${lecturaCobertura}`);
 
     // Gráficas
     G.pesos($("#fig-pesos .grafica"), an.importancia.map((v) => ({ ...v, nombre: NOMBRE_VARIABLE[v.variable] ? T(...NOMBRE_VARIABLE[v.variable]) : v.nombre })));

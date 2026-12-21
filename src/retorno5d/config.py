@@ -23,6 +23,18 @@ TICKERS_YAHOO = {
     "^GSPC": "SP500_Close",
 }
 
+# Rango plausible de la MEDIANA de cada serie (2018 en adelante). Si una columna cae fuera,
+# casi seguro quedó cruzada con otra (p. ej. un CSV generado por el notebook original, que
+# usa el mismo nombre de archivo): "USD_COP" con mediana ~70 es el WTI, "Bancolombia_CIB"
+# con mediana ~3.800 es el dólar.
+RANGOS_PLAUSIBLES = {
+    "Ecopetrol_EC": (2, 40),
+    "Bancolombia_CIB": (5, 200),
+    "USD_COP": (2000, 7000),
+    "WTI_Crude": (15, 200),
+    "SP500_Close": (1500, 15000),
+}
+
 # FRED: tasas del Tesoro de EE. UU.
 SERIES_FRED = ["DGS10", "T10Y2Y"]
 # FRED publica el dato del día t al día hábil siguiente: se rezaga 1 día para no usar

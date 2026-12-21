@@ -5,8 +5,12 @@ Cada corrida de `python -m retorno5d.experimentos` agrega sus métricas a
 carpeta propia las predicciones de cada modelo y el gráfico `backtest.png`. Esta página resume
 las conclusiones; el CSV es la fuente de verdad.
 
-**Datos:** 2018-01-31 a 2026-12-04 · **Prueba fuera de muestra:** 2024-04-09 en adelante (668 días)
-· Walk-Forward expansivo, reentreno cada 20 días, purga de `h − 1` filas.
+**Datos (E-01 a E-07):** 2018-01-31 a 2026-12-04 · **Prueba fuera de muestra:** 2024-04-09 en
+adelante (668 días) · Walk-Forward expansivo, reentreno cada 20 días, purga de `h − 1` filas.
+
+Desde el 2026-12-20 la bitácora CSV también trae `r2_vs_media` (R² frente a la media histórica) y
+`calibracion_65` / `calibracion_90` (veredicto de la cobertura con tolerancia de ±5 puntos). Las
+corridas anteriores quedan con esas columnas vacías.
 
 ## Resultados
 
@@ -20,6 +24,13 @@ las conclusiones; el CSV es la fuente de verdad.
 | E-06 | `--horizonte 1` | rf_notebook | +0,012 | 0,17 | 0,17 | 59,0 / 87,3 | Sin señal |
 | E-07 | `--horizonte 20` | random_forest | +0,035 | 0,28 | 0,32 | 57,2 / 80,7 | Sin señal; intervalos angostos |
 
+### Corridas con datos al 2026-12-16 (prueba desde 2024-04-11, 668 días)
+
+| ID | Comando | Mejor candidato | r2_oos | r2_vs_media | p vs. cero | p vs. media | Cobertura 65 / 90 | Conclusión |
+|---|---|---|---|---|---|---|---|---|
+| E-15 | *(por defecto: ecopetrol)* | rf_notebook | +0,005 | +0,003 | 0,33 | 0,32 | 59,0 (angosto) / 86,8 (calibrado) | Sin señal significativa |
+| E-16 | `--activo bancolombia` | ridge_notebook | +0,028 | +0,003 | **0,047** | 0,37 | 62,3 / 88,0 (ambos calibrados) | Le gana a "cero" con significancia, pero no a la `media`: es la tendencia, no señal |
+
 ## Lectura
 
 1. **No hay evidencia de poder predictivo sobre el retorno** con estas variables: ningún modelo le
@@ -27,7 +38,8 @@ las conclusiones; el CSV es la fuente de verdad.
 2. Los MAE (~3,95 % Ecopetrol, ~3,5 % Bancolombia) son prácticamente los de la referencia ingenua;
    el MAE "bueno" del notebook (3,90 %) también lo era.
 3. En Bancolombia la media histórica gana por la fuerte tendencia alcista del periodo de prueba
-   (de ~20 a ~79 USD). Eso es *drift*, no señal macro, y no tiene por qué repetirse.
+   (de ~20 a ~79 USD). Eso es *drift*, no señal macro, y no tiene por qué repetirse. E-16 lo muestra
+   con `r2_vs_media`: el mejor modelo apenas mejora a la media (+0,003) y sin significancia.
 4. Los **intervalos empíricos al 90 %** quedan cerca de lo prometido (86-88 %); al 65 % quedan algo
    angostos (58-63 %), señal de que la volatilidad reciente supera a la histórica.
 

@@ -4,6 +4,10 @@
 # Los secretos NO van aquí:
 #   - GROQ_API_KEY: Render la pide al crear el Blueprint (sync: false).
 #   - instrucciones.txt del agente: se agrega a mano como Secret File en la API.
+#
+# El agente funciona con cualquier proveedor LLM compatible con OpenAI. Groq es el valor por
+# defecto; para otro (OpenRouter, servidor propio con Ollama/vLLM) agregue AGENTE_URL,
+# AGENTE_MODELO y AGENTE_API_KEY (sync: false). Ver docs/04_publicacion.md, sección 7.
 services:
   # API FastAPI: pronóstico, análisis del error y agente
   - type: web
